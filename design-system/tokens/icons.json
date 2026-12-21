@@ -1,0 +1,295 @@
+{
+  "source": "lucide-static@1.92.0",
+  "groups": [
+    {
+      "name": "操作",
+      "icons": [
+        {
+          "name": "add",
+          "lucide": "plus",
+          "use": "足す・新しくつくる"
+        },
+        {
+          "name": "edit",
+          "lucide": "pencil",
+          "use": "直す"
+        },
+        {
+          "name": "remove",
+          "lucide": "trash-2",
+          "use": "消す"
+        },
+        {
+          "name": "search",
+          "lucide": "search",
+          "use": "探す"
+        },
+        {
+          "name": "filter",
+          "lucide": "list-filter",
+          "use": "絞り込む"
+        },
+        {
+          "name": "sort",
+          "lucide": "arrow-up-down",
+          "use": "並べ替える"
+        },
+        {
+          "name": "copy",
+          "lucide": "copy",
+          "use": "複製する"
+        },
+        {
+          "name": "send",
+          "lucide": "send",
+          "use": "送る・申請する"
+        },
+        {
+          "name": "download",
+          "lucide": "download",
+          "use": "手元に保存する"
+        },
+        {
+          "name": "upload",
+          "lucide": "upload",
+          "use": "手元から渡す"
+        },
+        {
+          "name": "undo",
+          "lucide": "undo-2",
+          "use": "元に戻す"
+        },
+        {
+          "name": "reload",
+          "lucide": "refresh-cw",
+          "use": "もう一度読み込む"
+        },
+        {
+          "name": "connect",
+          "lucide": "link",
+          "use": "つなぐ"
+        },
+        {
+          "name": "disconnect",
+          "lucide": "unlink",
+          "use": "つながりを外す"
+        },
+        {
+          "name": "play",
+          "lucide": "play",
+          "use": "動かす"
+        }
+      ]
+    },
+    {
+      "name": "移動",
+      "icons": [
+        {
+          "name": "close",
+          "lucide": "x",
+          "use": "閉じる"
+        },
+        {
+          "name": "back",
+          "lucide": "chevron-left",
+          "use": "前へ戻る"
+        },
+        {
+          "name": "forward",
+          "lucide": "chevron-right",
+          "use": "次へ進む"
+        },
+        {
+          "name": "expand",
+          "lucide": "chevron-down",
+          "use": "開く"
+        },
+        {
+          "name": "collapse",
+          "lucide": "chevron-up",
+          "use": "たたむ"
+        },
+        {
+          "name": "leave",
+          "lucide": "external-link",
+          "use": "別の画面で開く"
+        },
+        {
+          "name": "menu",
+          "lucide": "menu",
+          "use": "目次を出す"
+        },
+        {
+          "name": "more",
+          "lucide": "ellipsis",
+          "use": "ほかの操作"
+        },
+        {
+          "name": "home",
+          "lucide": "house",
+          "use": "最初の画面"
+        },
+        {
+          "name": "up",
+          "lucide": "chevron-up",
+          "use": "先頭へ戻る"
+        }
+      ]
+    },
+    {
+      "name": "物",
+      "icons": [
+        {
+          "name": "person",
+          "lucide": "user",
+          "use": "人"
+        },
+        {
+          "name": "people",
+          "lucide": "users",
+          "use": "グループ"
+        },
+        {
+          "name": "thing",
+          "lucide": "box",
+          "use": "物全般"
+        },
+        {
+          "name": "document",
+          "lucide": "file-text",
+          "use": "文書"
+        },
+        {
+          "name": "image",
+          "lucide": "image",
+          "use": "画像"
+        },
+        {
+          "name": "message",
+          "lucide": "message-square",
+          "use": "やりとり"
+        },
+        {
+          "name": "mail",
+          "lucide": "mail",
+          "use": "メール"
+        },
+        {
+          "name": "place",
+          "lucide": "map-pin",
+          "use": "場所"
+        },
+        {
+          "name": "date",
+          "lucide": "calendar",
+          "use": "日付"
+        },
+        {
+          "name": "time",
+          "lucide": "clock",
+          "use": "時刻・期間"
+        },
+        {
+          "name": "tag",
+          "lucide": "tag",
+          "use": "分類"
+        },
+        {
+          "name": "settings",
+          "lucide": "settings",
+          "use": "設定"
+        },
+        {
+          "name": "history",
+          "lucide": "history",
+          "use": "起きたこと"
+        },
+        {
+          "name": "list",
+          "lucide": "list",
+          "use": "一覧"
+        },
+        {
+          "name": "table",
+          "lucide": "table-2",
+          "use": "表"
+        }
+      ]
+    },
+    {
+      "name": "状態",
+      "icons": [
+        {
+          "name": "done",
+          "lucide": "check",
+          "use": "終わった"
+        },
+        {
+          "name": "caution",
+          "lucide": "triangle-alert",
+          "use": "判断が要る"
+        },
+        {
+          "name": "trouble",
+          "lucide": "circle-x",
+          "use": "止まっている"
+        },
+        {
+          "name": "info",
+          "lucide": "info",
+          "use": "知っておくとよい"
+        },
+        {
+          "name": "withheld",
+          "lucide": "lock",
+          "use": "権限がない"
+        },
+        {
+          "name": "shown",
+          "lucide": "eye",
+          "use": "見えている"
+        },
+        {
+          "name": "hidden",
+          "lucide": "eye-off",
+          "use": "隠している"
+        },
+        {
+          "name": "offline",
+          "lucide": "cloud-off",
+          "use": "届いていない"
+        },
+        {
+          "name": "notify",
+          "lucide": "bell",
+          "use": "知らせ"
+        }
+      ]
+    },
+    {
+      "name": "デザインの仕事",
+      "icons": [
+        {
+          "name": "logo",
+          "lucide": "pen-tool",
+          "use": "ロゴ"
+        },
+        {
+          "name": "graphic",
+          "lucide": "paintbrush",
+          "use": "グラフィック"
+        },
+        {
+          "name": "web",
+          "lucide": "panels-top-left",
+          "use": "Web・画面"
+        },
+        {
+          "name": "code",
+          "lucide": "code-xml",
+          "use": "コーディング"
+        }
+      ]
+    }
+  ]
+}
