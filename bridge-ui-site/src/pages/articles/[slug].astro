@@ -1,0 +1,157 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import ArticleItem from '../../components/ArticleItem.astro';
+import Flow from '../../components/Flow.astro';
+import Official from '../../components/Official.astro';
+import OutLink from '../../components/OutLink.astro';
+import Reading from '../../components/Reading.astro';
+import Field from '../../components/br/Field.astro';
+import Wire from '../../components/Wire.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles, getService, isDraft, relatedTo, type Article } from '../../lib/content';
+import { formatDate, hypothesisLabel, site, themeLabel } from '../../lib/site';
+import { changeLabel, missingHeadings } from '../../lib/structure';
+
+export async function getStaticPaths() {
+  const all = await getArticles();
+  return all.map((article) => ({
+    params: { slug: article.id },
+    props: { article, related: relatedTo(article, all) },
+  }));
+}
+interface Props {
+  article: Article;
+  related: Article[];
+}
+const { article, related } = Astro.props;
+const { data } = article;
+const service = await getService(article);
+const { Content, headings } = await render(article);
+Astro.locals.references = data.references;
+Astro.locals.light = data.essay;
+
+const missing = data.essay ? [] : missingHeadings(headings.map((h) => h.text), data.background.beforeKnown);
+if (missing.length > 0) throw new Error(`${article.id}: 見出しが足りません（${missing.join('、')}）`);
+
+// 「電話が多い」のような短いかぎかっこは、途中で折り返さない
+const titleParts = data.title.split(/(「[^」]{1,10}」)/).filter(Boolean);
+// 本文の後に付く「自分の設計で使うなら」「調べた範囲」「出典」も目次に入れる
+const toc = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text })),
+  ...(data.lessons.length > 0 ? [{ id: 'lessons', text: '自分の設計で使うなら' }] : []),
+  { id: 'subject', text: '調べた範囲' },
+  { id: 'references', text: '出典' },
+];
+const kinds = { official: '公式の説明', original: '原典', introduction: '紹介記事' };
+// 共有先には WebP を読めないものがあるので JPEG にする
+const image = data.thumbnail && (await getImage({ src: data.thumbnail.image, format: 'jpg', quality: 80, width: 1200 })).src;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<Base
+  title={data.title}
+  description={data.description}
+  type="article"
+  noindex={isDraft(article)}
+  image={image}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: data.title,
+    description: data.description,
+    datePublished: data.publishedAt.toISOString(),
+    dateModified: data.checkedAt.toISOString(),
+    inLanguage: 'ja',
+    ...(image && { image: new URL(image, Astro.site).href }),
+    mainEntityOfPage: url,
+    author: { '@type': 'Person', name: site.operator, sameAs: site.operatorLinks.map((link) => link.url) },
+    publisher: { '@type': 'Person', name: site.operator },
+  }}
+>
+  <article>
+    <header class="article-head">
+      <div class="article-intro">
+        <h1>{titleParts.map((part) => (/^「[^」]{1,10}」$/.test(part) ? <span class="keep">{part}</span> : part))}</h1>
+        <p class="lede">{data.description}</p>
+        <p class="target">対象のページ：<OutLink href={data.subject.target.url} title={data.subject.target.title} /></p>
+        <p class="br-hint">{data.themes.map(themeLabel).join('・')}｜{service.data.name}｜<time datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt)}</time></p>
+      </div>
+      {
+        data.thumbnail && (
+          <figure>
+            <Image class="hero-image" src={data.thumbnail.image} alt={data.thumbnail.alt} widths={[640, 960, 1280, 1920]} sizes="(min-width: 64rem) 38rem, 100vw" loading="eager" fetchpriority="high" />
+            {data.thumbnail.note && <figcaption class="br-hint">{data.thumbnail.note}</figcaption>}
+          </figure>
+        )
+      }
+    </header>
+
+    <div class="reading">
+      <div class="toc">
+        <nav aria-labelledby="toc-title" data-toc>
+          <p id="toc-title">このページの内容</p>
+          <ul>{toc.map((item) => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ul>
+        </nav>
+      </div>
+
+      <section class="br-thing" aria-label="この記事の要約">
+        <dl class="stack">
+          {!data.essay && <Field label="課題">{data.background.problem}</Field>}
+          {!data.essay && <Field label={hypothesisLabel(data.background.hypothesisBy)}>{data.background.hypothesis}</Field>}
+          {!data.essay && <Field label={changeLabel(data.background.beforeKnown)}>{data.background.change}</Field>}
+          <Field label="この記事で学べること">{data.background.takeaway}</Field>
+        </dl>
+      </section>
+
+      <details class="toc-fold">
+        <summary>このページの内容</summary>
+        <nav aria-label="このページの内容">
+          <ul>{toc.map((item) => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ul>
+        </nav>
+      </details>
+
+      <div class="prose">
+        {data.essay && <p class="br-hint">画面と公開資料をもとにした、筆者の読み解きです。</p>}
+        <Content components={{ Flow, Official, Reading, Wire }} />
+
+        {
+          data.lessons.length > 0 && (
+            <>
+              <h2 id="lessons">自分の設計で使うなら</h2>
+              <ul>{data.lessons.map((lesson) => <li>{lesson.text}</li>)}</ul>
+              <p><a class="br-link" href="/#needs">ほかの記事の考え方を、困りごとから探す</a></p>
+            </>
+          )
+        }
+
+        <h2 id="subject">調べた範囲</h2>
+        <dl class="stack">
+          <Field label="対象の画面・操作">{data.subject.screen}</Field>
+          <Field label="確かめた方法">{data.subject.environment}</Field>
+          <Field label="確かめた日">{formatDate(data.subject.observedAt)}</Field>
+        </dl>
+
+        <h2 id="references">出典</h2>
+        <ol>
+          {
+            data.references.map((ref) => (
+              <li>
+                {ref.url ? <OutLink href={ref.url} title={ref.title} /> : ref.title}（{kinds[ref.kind]}）
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section">
+        <div class="section-head"><h2>関連記事</h2></div>
+        <ul class="br-collection-list">{related.map((a) => <ArticleItem article={a} />)}</ul>
+      </section>
+    )
+  }
+</Base>

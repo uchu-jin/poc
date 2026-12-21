@@ -1,0 +1,30 @@
+---
+import OutLink from '../components/OutLink.astro';
+import Base from '../layouts/Base.astro';
+import { referenceGroups } from '../lib/references';
+---
+
+<Base title="仮説と問題解決の参考ページ" description="UIの課題を見つけ、仮説を立て、解き方を探す時に参考になるページを紹介します。">
+  <div class="page-head">
+    <h1 class="page-title">仮説と問題解決の参考ページ</h1>
+    <p class="lede">UIの課題を考える時に参考になるページを、困っている場面ごとに紹介します。</p>
+  </div>
+  <div class="prose" style="max-width: 44rem">
+    {
+      referenceGroups.map(({ title, lede, items }) => (
+        <>
+          <h2>{title}</h2>
+          <p>{lede}</p>
+          <ul class="stack">
+            {items.map(({ name, url, note, caution }) => (
+              <li>
+                <h3><OutLink href={url} title={name} />{caution && <span class="br-hint">（{caution}）</span>}</h3>
+                <p>{note}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))
+    }
+  </div>
+</Base>

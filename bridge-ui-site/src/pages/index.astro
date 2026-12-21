@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import heroImage from '../assets/hero.jpg';
+import ArticleItem from '../components/ArticleItem.astro';
+import Needs from '../components/Needs.astro';
+import Base from '../layouts/Base.astro';
+import { getArticles } from '../lib/content';
+import { site } from '../lib/site';
+
+const articles = await getArticles();
+const featured = articles.find((a) => a.data.featured) ?? articles[0];
+const latest = articles.filter((a) => a !== featured).slice(0, 6);
+---
+
+<Base
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    url: Astro.site?.href,
+    description: site.description,
+    inLanguage: 'ja',
+  }}
+>
+  <div class="hero" slot="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>{site.tagline}</h1>
+        <p>{site.description}</p>
+      </div>
+      <Image class="hero-art" src={heroImage} alt="" widths={[672, 1008, 1344]} sizes="(min-width: 64rem) 40rem, 100vw" loading="eager" fetchpriority="high" />
+    </div>
+  </div>
+
+  <Needs articles={articles} />
+
+  <section class="section" aria-labelledby="featured-title">
+    <div class="section-head"><h2 id="featured-title">注目の記事</h2></div>
+    {
+      featured ? (
+        <ArticleItem article={featured} featured />
+      ) : (
+        <div class="br-collection-message"><p>記事はまだありません。</p></div>
+      )
+    }
+  </section>
+
+  {
+    latest.length > 0 && (
+      <section class="section">
+        <div class="section-head">
+          <h2>最新記事</h2>
+        </div>
+        <ul class="br-collection-list">{latest.map((article) => <ArticleItem article={article} />)}</ul>
+      </section>
+    )
+  }
+</Base>

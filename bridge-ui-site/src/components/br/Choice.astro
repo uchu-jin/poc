@@ -1,0 +1,19 @@
+---
+/** bridge-ui の Choice と同じ構造。one はラジオボタン、many はチェック */
+interface Props { label: string; name: string; pick: 'one' | 'many'; options: readonly { value: string; label: string; name?: string }[]; value?: string }
+const { label, name, pick, options, value } = Astro.props;
+---
+
+<fieldset class="br-choice">
+  <legend class="br-label-row">{label}{pick === 'many' && <span class="br-hint">いくつでも</span>}</legend>
+  <div class="br-choice-list">
+    {
+      options.map((o) => (
+        <label class="br-choice-option">
+          <input type={pick === 'one' ? 'radio' : 'checkbox'} name={o.name ?? name} value={o.value} checked={o.value === value} autocomplete="off" />
+          <span>{o.label}</span>
+        </label>
+      ))
+    }
+  </div>
+</fieldset>

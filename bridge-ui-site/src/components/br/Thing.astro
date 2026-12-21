@@ -1,0 +1,19 @@
+---
+/** bridge-ui の Thing と同じ構造。名前をリンクにできる */
+interface Props { kind: string; name: string; href?: string; lang?: string; headingLevel?: 2 | 3 }
+const { kind, name, href, lang, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<article class="br-thing">
+  <slot name="media" />
+  <header class="br-thing-head">
+    <div>
+      <p class="br-thing-kind">{kind}</p>
+      <Heading class="br-thing-name" lang={lang}>{href ? <a class="br-link" href={href}>{name}</a> : name}</Heading>
+    </div>
+    <slot name="state" />
+  </header>
+  {Astro.slots.has('default') && <div class="br-thing-body"><slot /></div>}
+  {Astro.slots.has('actions') && <footer class="br-thing-actions"><slot name="actions" /></footer>}
+</article>

@@ -5,6 +5,7 @@ Claude Code で POC をつくるためのリポジトリ。1つの POC = 直下�
 ```
 poc/
 ├── ai-dev-kickoff/   POC の土台をつくる Claude Code スキル
+├── design-system/    POC で共通に使うデザインシステム Bridge UI
 └── <次の POC>/       ai-dev-kickoff でつくる
 ```
 
@@ -33,4 +34,5 @@ ai-dev-kickoff/install.sh
 ## ルール
 
 - 各 POC のファイルはそのフォルダの中だけに置く。リポジトリ直下には置かない
+- 画面のある POC は、デザインシステム Bridge UI を使う。使い方は [design-system/README.md](design-system/README.md)
 - スキルの説明は [ai-dev-kickoff/SKILL.md](ai-dev-kickoff/SKILL.md)

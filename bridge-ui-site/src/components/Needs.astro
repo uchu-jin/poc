@@ -1,0 +1,34 @@
+---
+import { getService, type Article } from '../lib/content';
+import { groupByNeed } from '../lib/needs';
+
+/** 設計の困りごとから、使える考え方と、その元になった記事を引く */
+interface Props {
+  articles: Article[];
+}
+const groups = groupByNeed(Astro.props.articles);
+const names = new Map(await Promise.all(Astro.props.articles.map(async (a) => [a.id, (await getService(a)).data.name] as const)));
+---
+
+{
+  groups.length > 0 && (
+    <section class="needs" id="needs" aria-labelledby="needs-title">
+      <div class="section-head">
+        <h2 id="needs-title">困りごとから探す</h2>
+      </div>
+      {groups.map((need, i) => (
+        <details open={i === 0}>
+          <summary>{need.label}</summary>
+          <ul class="stack">
+            {need.lessons.map(({ text, article }) => (
+              <li>
+                <p>{text}</p>
+                <a class="br-link" href={`/articles/${article.id}/`}>{names.get(article.id)}の例を読む</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </section>
+  )
+}

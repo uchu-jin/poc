@@ -1,0 +1,27 @@
+---
+/** 他社画面のスクリーンショットの代わりに載せる、自作の略図。番号が図と説明をつなぐ。
+    seen＝実際に見た画面（実線）、assumed＝見ていない画面を説明文から組み立てた想像図（点線） */
+interface Props {
+  title: string;
+  kind: 'seen' | 'assumed';
+  /** 図を見られない人に、配置を言葉で伝える */
+  alt: string;
+  notes: string[];
+}
+const { title, kind, alt, notes } = Astro.props;
+---
+
+<figure class="wire" data-kind={kind}>
+  <figcaption>
+    <strong>{title}</strong>
+    <span class="br-hint">
+      {kind === 'seen' ? '実際の画面を見て、要点だけを描いた略図です。' : '画面は見ていません。公式の説明から組み立てた想像図です。'}
+    </span>
+  </figcaption>
+  <div class="wire-body">
+    <div class="wire-frame" role="img" aria-label={alt}><slot /></div>
+    <ol class="wire-notes">
+      {notes.map((note, i) => <li><span class="pin" aria-hidden="true">{i + 1}</span><span>{note}</span></li>)}
+    </ol>
+  </div>
+</figure>

@@ -1,0 +1,79 @@
+import { defineCollection, reference } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+import { needIds } from './lib/needs';
+import { isPreview } from './lib/site';
+
+// 下書きは Git に入れない drafts/ に置く。公開ビルドは drafts/ を読まない
+const withDrafts = (published: string, drafts: string) => (isPreview ? [published, drafts] : [published]);
+
+const articles = defineCollection({
+  loader: glob({
+    base: '.',
+    pattern: withDrafts('src/content/articles/*/index.mdx', 'drafts/*/index.mdx'),
+    generateId: ({ entry }) => entry.split('/').at(-2)!,
+  }),
+  schema: ({ image }) => z.object({
+    title: z.string().max(60),
+    /** 冒頭の一文。「何の記事か」「何が変わったか」を書く。meta description にも使う */
+    description: z.string().min(30).max(140),
+    /** 主なテーマ。絞り込みに使うので、なるべく1つにする */
+    themes: z.array(z.enum(['ai', 'ui', 'ux', 'ia'])).min(1),
+    service: reference('services'),
+    publishedAt: z.coerce.date(),
+    /** 事実と出典を最後に確かめた日 */
+    checkedAt: z.coerce.date(),
+    featured: z.boolean().default(false),
+    /** 画面を見た筆者の読み解きとして、文章で書く形。見出しは自由。冒頭は学べることだけを出し、公式の説明は枠で囲まない。false にすると、課題・仮説・改善の見出しで区切る前の形になる */
+    essay: z.boolean().default(true),
+    /** 話題の雰囲気が伝わる絵（横長、幅1200以上）。記事の先頭、一覧、共有用の画像に使う */
+    thumbnail: z.object({ image: image(), alt: z.string(), note: z.string().optional() }).optional(),
+    /** 記事の要約。冒頭と一覧に、課題 → 仮説 → 改善（工夫）の順で出す。冒頭では最後に「この記事で学べること」も出す */
+    background: z.object({
+      problem: z.string(),
+      hypothesis: z.string(),
+      /** サービス側が経緯を公開している時だけ official。それ以外は「仮説（筆者の考察）」と出る */
+      hypothesisBy: z.enum(['author', 'official']).default('author'),
+      change: z.string(),
+      /** 変更前を確かめたか。false なら「改善」ではなく「工夫」と出る。本文の見出しも「工夫」にする */
+      beforeKnown: z.boolean().default(true),
+      /** この記事で学べること。ほかの設計でも使える形で、1文で書く */
+      takeaway: z.string().max(80),
+    }),
+    /** 自分の設計で使うなら（3つまで）。本文のあとと、トップの「困りごとから探す」に出す。記事を読んでいない人にも分かる1文で書く */
+    lessons: z.array(z.object({ need: z.enum(needIds), text: z.string().max(60) })).max(3).default([]),
+    /** 調べた範囲。本文のあとに出す */
+    subject: z.object({
+      screen: z.string(),
+      observedAt: z.coerce.date(),
+      environment: z.string(),
+      /** 記事が扱うページ。記事の冒頭にリンクで出る */
+      target: z.object({ title: z.string(), url: z.url() }),
+    }),
+    /** 操作の流れ。本文の「改善」で <Flow> に渡す。branch には分岐や戻り道を書く */
+    flow: z
+      .array(z.object({ step: z.string(), note: z.string().optional(), branch: z.string().optional() }))
+      .min(2),
+    /** 出典。使った順に並べる */
+    references: z
+      .array(
+        z.object({
+          kind: z.enum(['official', 'original', 'introduction']),
+          title: z.string(),
+          url: z.url().optional(),
+        }),
+      )
+      .min(1),
+  }),
+});
+
+const services = defineCollection({
+  loader: glob({
+    base: '.',
+    pattern: withDrafts('src/content/services/*.json', 'drafts/services/*.json'),
+    generateId: ({ entry }) => entry.split('/').at(-1)!.replace('.json', ''),
+  }),
+  schema: z.object({ name: z.string(), summary: z.string(), url: z.url().optional() }),
+});
+
+export const collections = { articles, services };

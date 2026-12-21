@@ -1,0 +1,10 @@
+---
+/** 記事・参考ページ・「このサイトについて」の本文から、外のページや RSS へのリンク。別ウィンドウで開く */
+interface Props {
+  href: string;
+  title: string;
+}
+const { href, title } = Astro.props;
+---
+
+<a class="br-link" href={href} target="_blank" rel="noopener">{title}<span aria-hidden="true"> ↗</span><span class="br-sr">（別ウィンドウで開く）</span></a>
