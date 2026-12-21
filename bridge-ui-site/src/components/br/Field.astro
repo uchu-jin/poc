@@ -1,0 +1,10 @@
+---
+/** bridge-ui の Field と同じ構造。<dl class="br-fields"> の中で使う */
+interface Props { label: string; main?: boolean }
+const { label, main = false } = Astro.props;
+---
+
+<div class="br-field" data-main={main || undefined}>
+  <dt>{label}</dt>
+  <dd><span class="br-value"><slot /></span></dd>
+</div>

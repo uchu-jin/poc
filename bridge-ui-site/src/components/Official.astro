@@ -1,0 +1,40 @@
+---
+import OutLink from './OutLink.astro';
+
+/**
+ * 出典を確かめられることだけを書く。実線
+ * source は引用元の題。frontmatter の references と同じ題で書くと、そのリンク先が付く（別ウィンドウで開く）
+ */
+interface Props {
+  source: string | string[];
+}
+
+const { source } = Astro.props;
+const titles = [source ?? []].flat().filter(Boolean);
+if (titles.length === 0) {
+  throw new Error('<Official> に引用元（source）がありません。references と同じ題で書いてください。');
+}
+const sources = titles.map((title) => {
+  const ref = Astro.locals.references?.find((r) => r.title === title);
+  if (!ref) throw new Error(`<Official> の引用元「${title}」が、references の題と一致しません。`);
+  return ref;
+});
+const { light } = Astro.locals;
+---
+
+<section class:list={[light ? 'cited' : 'br-thing claim']} data-kind="official" aria-label="公式の説明">
+  {!light && <p class="br-thing-kind">公式の説明</p>}
+  <slot />
+  <div class="claim-source">
+    <span>引用元：</span>
+    <ul class="claim-source-list">
+      {
+        sources.map(({ title, url }) => (
+          <li>
+            {url ? <OutLink href={url} title={title} /> : title}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

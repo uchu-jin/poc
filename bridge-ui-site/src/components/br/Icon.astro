@@ -1,0 +1,10 @@
+---
+/** bridge-ui の Icon と同じ構造 */
+import { icons, type IconName } from '../../../../design-system/src/icons';
+interface Props { name: IconName; size?: 'small' | 'plain' | 'large' }
+const { name, size = 'plain' } = Astro.props;
+---
+
+<svg class="br-icon" data-size={size} viewBox="0 0 24 24" aria-hidden="true">
+  {icons[name].map(([Tag, attrs]) => <Tag {...(attrs as Record<string, string>)} />)}
+</svg>

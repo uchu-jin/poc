@@ -1,0 +1,38 @@
+---
+import Thing from '../../components/br/Thing.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles } from '../../lib/content';
+import { getCollection } from 'astro:content';
+
+const articles = await getArticles();
+const services = (await getCollection('services'))
+  .map((service) => ({ service, items: articles.filter((a) => a.data.service.id === service.id) }))
+  .filter(({ items }) => items.length > 0)
+  .sort((a, b) => b.items.length - a.items.length);
+---
+
+<Base title="サービス別" description="同じサービスを扱った記事をまとめて読めます。">
+  <div class="page-head">
+    <h1 class="page-title">サービス別</h1>
+    <p class="lede">同じサービスを扱った記事をまとめて読めます。</p>
+  </div>
+  {
+    services.length > 0 ? (
+      <ul class="br-collection-list">
+        {services.map(({ service, items }) => (
+          <li>
+            <Thing kind="サービス" name={service.data.name} href={`/services/${service.id}/`} headingLevel={2}>
+              <p>{service.data.summary}</p>
+              <div class="br-relation">
+                <p class="br-relation-label">扱った記事<span class="br-relation-count">{items.length}件</span></p>
+                <ul>{items.slice(0, 3).map((a) => <li><a class="br-link" href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}</ul>
+              </div>
+            </Thing>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="br-collection-message"><p>背景カードの記事はまだありません。</p></div>
+    )
+  }
+</Base>

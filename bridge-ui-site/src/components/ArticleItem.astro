@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import { getService, type Article } from '../lib/content';
+import { formatDate, hypothesisLabel, themeLabel } from '../lib/site';
+import { changeLabel } from '../lib/structure';
+import Field from './br/Field.astro';
+import Thing from './br/Thing.astro';
+
+interface Props {
+  article: Article;
+  hidden?: boolean;
+  headingLevel?: 2 | 3;
+  /** 注目の記事。前の形（essay: false）では仮説も出す */
+  featured?: boolean;
+}
+const { article, hidden = false, headingLevel = 3, featured = false } = Astro.props;
+const { data } = article;
+const service = await getService(article);
+const { problem, hypothesis, change, takeaway, beforeKnown } = data.background;
+const words = [data.title, data.description, problem, hypothesis, change, takeaway, service.data.name, ...data.themes.map(themeLabel)];
+const Tag = featured ? 'div' : 'li';
+---
+
+<Tag class="item" data-themes={data.themes.join(' ')} data-text={words.join(' ')} hidden={hidden}>
+  <Thing kind={data.themes.map(themeLabel).join('・')} name={data.title} href={`/articles/${article.id}/`} headingLevel={headingLevel}>
+    {
+      data.thumbnail && (
+        <a slot="media" class="thumb" href={`/articles/${article.id}/`} tabindex="-1" aria-hidden="true">
+          <Image src={data.thumbnail.image} alt="" widths={[480, 800, 1200]} sizes="(min-width: 64rem) 24rem, 100vw" loading={featured ? 'eager' : 'lazy'} />
+        </a>
+      )
+    }
+    {data.essay && <p>{data.description}</p>}
+    <dl class="stack">
+      {!data.essay && <Field label="課題">{problem}</Field>}
+      {!data.essay && featured && <Field label={hypothesisLabel(data.background.hypothesisBy)}>{hypothesis}</Field>}
+      {!data.essay && <Field label={changeLabel(beforeKnown)}>{change}</Field>}
+      <Field label="この記事で学べること">{takeaway}</Field>
+    </dl>
+    <p class="br-hint">{service.data.name}・<time datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt)}</time></p>
+  </Thing>
+</Tag>

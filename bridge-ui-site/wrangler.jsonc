@@ -1,0 +1,13 @@
+// Cloudflare Workers の設定。静的ファイルの配信だけなので、無料プランでも回数の上限にかからない。
+// まだ公開していない。公開するときに routes のコメントを外す。
+{
+  "name": "bridge-ui-site",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash",
+  },
+  // "routes": [{ "pattern": "bridgeui.sorano-design.com", "custom_domain": true }],
+  "workers_dev": false,
+}

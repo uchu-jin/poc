@@ -1,0 +1,8 @@
+node_modules
+dist
+.astro
+.wrangler
+dist-preview
+
+# 下書き。リポジトリは誰でも見られるので、絶対にコミットしない
+drafts/

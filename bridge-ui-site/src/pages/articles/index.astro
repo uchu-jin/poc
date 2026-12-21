@@ -1,0 +1,65 @@
+---
+import ArticleItem from '../../components/ArticleItem.astro';
+import Choice from '../../components/br/Choice.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles } from '../../lib/content';
+import { themes } from '../../lib/site';
+
+const PER_PAGE = 12;
+/** 記事がこの数になるまで、検索欄は出さない（見渡せるので） */
+const SEARCH_FROM = 10;
+const articles = await getArticles();
+const total = articles.length;
+// 選んでも0件になるテーマは出さない
+const used = themes.filter(({ id }) => articles.some((a) => a.data.themes.includes(id)));
+const canSearch = total >= SEARCH_FROM;
+const canChoose = used.length > 1;
+---
+
+<Base title="記事一覧" description="身近なサービスの画面や体験を、課題と仮説から読み解いた記事の一覧です。">
+  <div class="page-head">
+    <h1 class="page-title">記事一覧</h1>
+    <p class="lede">どこに課題があり、どんな仮説で応えようとしたかを読めます。</p>
+  </div>
+  <noscript><style>.item[hidden] { display: grid !important; }</style></noscript>
+
+  <div data-list data-per-page={PER_PAGE}>
+    <form class="filters needs-js" role="search" data-filters hidden={!canSearch && !canChoose}>
+      {
+        canSearch && (
+          <div class="br-textfield">
+            <div class="br-label-row"><label for="q">キーワード</label></div>
+            <input id="q" name="q" class="br-input" type="search" autocomplete="off" />
+          </div>
+        )
+      }
+      {
+        canChoose && (
+          <div class="choices">
+            <Choice label="テーマ" name="theme" pick="one" value="" options={[{ value: '', label: 'すべて' }, ...used.map(({ id, label }) => ({ value: id, label }))]} />
+          </div>
+        )
+      }
+    </form>
+    <p class="br-hint" role="status" data-count style="margin-bottom: var(--br-near-attribute)">{total}件</p>
+    <h2 class="br-sr">記事</h2>
+    <ul class="br-collection-list" data-items>
+      {articles.map((article, i) => <ArticleItem article={article} hidden={i >= PER_PAGE} />)}
+    </ul>
+    <div class="br-collection-message" data-empty hidden={total > 0}>
+      <p data-empty-text>記事はまだありません。</p>
+      <button class="br-action needs-js" type="button" data-weight="plain" data-reset hidden>条件を外す</button>
+    </div>
+    <nav class="pager needs-js" aria-label="ページ送り" data-pager hidden>
+      <span class="br-action-wrap">
+        <button class="br-action" type="button" data-weight="plain" data-prev aria-describedby="prev-why">前のページを見る</button>
+        <span id="prev-why" class="br-action-why" hidden>ここが最初のページです</span>
+      </span>
+      <span data-page-label></span>
+      <span class="br-action-wrap">
+        <button class="br-action" type="button" data-weight="plain" data-next aria-describedby="next-why">次のページを見る</button>
+        <span id="next-why" class="br-action-why" hidden>ここが最後のページです</span>
+      </span>
+    </nav>
+  </div>
+</Base>

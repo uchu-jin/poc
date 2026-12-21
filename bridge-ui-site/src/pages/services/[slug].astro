@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleItem from '../../components/ArticleItem.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles, type Article, type Service } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const all = await getArticles();
+  return (await getCollection('services')).flatMap((service) => {
+    const articles = all.filter((a) => a.data.service.id === service.id);
+    return articles.length > 0 ? [{ params: { slug: service.id }, props: { service, articles } }] : [];
+  });
+}
+interface Props {
+  service: Service;
+  articles: Article[];
+}
+const { service, articles } = Astro.props;
+---
+
+<Base title={`${service.data.name}の記事`} description={`${service.data.name}を扱った記事の一覧です。${service.data.summary}`}>
+  <div class="page-head">
+    <h1 class="page-title">{service.data.name}</h1>
+    <p class="lede">{service.data.summary}</p>
+    {service.data.url && <p><a class="br-link" href={service.data.url}>公式サイト</a></p>}
+  </div>
+  <h2 class="br-sr">記事</h2>
+  <ul class="br-collection-list">{articles.map((article) => <ArticleItem article={article} />)}</ul>
+</Base>

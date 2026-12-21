@@ -1,0 +1,110 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import Notice from '../components/br/Notice.astro';
+import { hasServiceGroups } from '../lib/content';
+import { isPreview, site } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: object;
+  /** 共有された時に出る画像のパス。なければサイト共通の画像 */
+  image?: string;
+}
+const { title, description = site.description, type = 'website', noindex = false, jsonLd, image = '/og.png' } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name}：${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/articles/', label: '記事一覧' },
+  // 同じサービスの記事が2本そろうまでは、記事一覧と同じ内容になるので出さない
+  ...((await hasServiceGroups()) ? [{ href: '/services/', label: 'サービス別' }] : []),
+  { href: '/references/', label: '参考ページ' },
+  { href: '/about/', label: 'このサイトについて' },
+];
+const footer = [
+  { href: '/privacy/', label: 'プライバシーポリシー' },
+  { href: '/rss.xml', label: 'RSS' },
+];
+// <html data-theme="light"> を外すと、bridge-ui が端末の設定に合わせて暗くなる
+---
+
+<!doctype html>
+<html lang="ja" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title ?? fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {(noindex || isPreview) && <meta name="robots" content="noindex" />}
+    {
+      jsonLd && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+        />
+      )
+    }
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body class="br">
+    <a class="skip" href="#main">本文へ移動</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="site-name" href="/" aria-label={site.name}><Logo /></a>
+        <nav class="site-nav" aria-label="メイン">
+          {
+            nav.map(({ href, label }) => (
+              <a class="br-link" href={href} aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}>
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+    <slot name="hero" />
+    <main id="main" class="wrap">
+      <slot />
+      {
+        isPreview && (
+          <div class="section">
+            <Notice
+              tone="caution"
+              happened="確認用の表示です"
+              now="下書きの記事も出ています。公開ビルドには含まれません。"
+            />
+          </div>
+        )
+      }
+    </main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <p class="br-hint">運営：{site.operator}</p>
+        <nav class="site-nav" aria-label="フッター">
+          {footer.map(({ href, label }) => <a class="br-link" href={href}>{label}</a>)}
+        </nav>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/client';
+    </script>
+  </body>
+</html>

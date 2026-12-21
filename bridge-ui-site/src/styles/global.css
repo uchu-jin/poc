@@ -1,0 +1,178 @@
+/* 部品の見た目はすべて bridge-ui の components.css。ここに書くのは、ページの骨組みと文章の組み方だけ。
+   線の意味: 実線＝確かなこと、点線＝筆者が読み取ったこと（導き出した） */
+@import '@fontsource-variable/open-sans/index.css'; /* 見出しの欧文 */
+@import '@fontsource-variable/noto-sans-jp/index.css';
+@import 'bridge-ui/tokens.css';
+@import 'bridge-ui/components.css';
+
+:where(*, *::before, *::after) { box-sizing: border-box; }
+:where(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; }
+:where(ul, ol) { padding: 0; list-style: none; }
+:where(a):focus-visible { outline: var(--br-shape-line-width-strong) solid var(--br-color-you); outline-offset: var(--br-shape-line-width-strong); }
+:where(h1, h2, h3) { text-wrap: balance; line-break: strict; word-break: auto-phrase; }
+[hidden] { display: none !important; }
+html:not(.js) .needs-js { display: none !important; }
+html { scroll-padding-top: var(--br-near-thing); }
+
+/* ---- 骨組み ---- */
+:root { --gutter: var(--br-near-attribute); --br-color-ground: var(--br-palette-neutral-0); /* 背景は白 */ }
+@media (min-width: 48rem) { :root { --gutter: var(--br-near-group); } }
+.wrap { width: min(72rem, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.skip { position: absolute; inset: 0 auto auto 0; z-index: 1; padding: var(--br-near-part) var(--br-near-attribute); background: var(--br-color-surface); color: var(--br-color-record); transform: translateY(-110%); }
+.skip:focus { transform: none; }
+
+.site-head .wrap, .site-foot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--br-near-part) var(--br-near-thing); padding-block: var(--br-near-attribute); }
+.site-foot { border-top: var(--br-shape-line-width) solid var(--br-color-line); }
+.site-foot .wrap { padding-block: var(--br-near-thing); }
+.site-name { display: inline-flex; align-items: center; min-height: var(--br-reach-target); }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0 var(--br-near-attribute); font: var(--br-type-label); }
+.site-nav .br-link { display: inline-flex; align-items: center; min-height: var(--br-reach-target); }
+.site-nav .br-link:not(:hover) { text-decoration: none; }
+.site-nav [aria-current] { color: var(--br-color-ink); font-weight: var(--br-weight-name); }
+
+.hero .wrap { display: grid; gap: var(--br-near-attribute); padding-block: var(--br-near-group); }
+.hero h1 { font: var(--br-type-title); }
+.hero p { max-width: 40em; }
+@media (min-width: 48rem) {
+  .hero .wrap { padding-block: var(--br-near-context); }
+  .hero h1 { font: var(--br-type-display); }
+}
+
+main { display: block; padding-block: var(--br-near-group) var(--br-near-context); }
+.section { margin-top: var(--br-near-context); }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--br-near-part) var(--br-near-thing); margin-bottom: var(--br-near-thing); }
+.section-head h2, .page-title { font: var(--br-type-title); }
+.page-head, .article-head { display: grid; gap: var(--br-near-attribute); margin-bottom: var(--br-near-group); }
+.lede { max-width: 40em; color: var(--br-color-ink-soft); }
+
+/* ---- 困りごとから探す ---- */
+.needs { max-width: 44rem; }
+.needs details { border-top: var(--br-shape-line-width) solid var(--br-color-line); }
+.needs details:last-child { border-bottom: var(--br-shape-line-width) solid var(--br-color-line); }
+.needs summary { padding-block: var(--br-near-attribute); font: var(--br-type-name); cursor: pointer; }
+.needs summary:focus-visible { outline: var(--br-shape-line-width-strong) solid var(--br-color-you); }
+.needs details > ul { padding: var(--br-near-part) 0 var(--br-near-thing) var(--br-near-thing); }
+.needs li .br-link { display: inline-flex; align-items: center; min-height: var(--br-reach-target); font: var(--br-type-label); }
+
+/* ---- 項目を縦に並べる ---- */
+.stack { display: grid; gap: var(--br-near-thing); }
+
+/* ---- サムネイル。広い画面では左に置く ---- */
+.thumb { display: block; margin-bottom: var(--br-near-attribute); }
+.thumb img { display: block; width: 100%; height: auto; border-radius: var(--br-shape-thing); }
+@media (min-width: 64rem) {
+  .item .br-thing:has(> .thumb) { display: grid; grid-template-columns: 24rem minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--br-near-group); }
+  .item .br-thing > .thumb { grid-row: 1 / -1; margin: 0; }
+  .item .br-thing:has(> .thumb) > :not(.thumb) { grid-column: 2; }
+}
+
+/* ---- 検索・絞り込み ---- */
+.filters { display: grid; gap: var(--br-near-thing); margin-bottom: var(--br-near-group); }
+.choices { display: grid; gap: var(--br-near-thing); }
+.choices .br-choice-list { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), max-content)); }
+@media (min-width: 64rem) { .filters .choices { grid-template-columns: auto auto auto; justify-content: space-between; } .filters .br-choice-list { display: flex; } }
+[data-count] { margin-bottom: var(--br-near-attribute); }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--br-near-attribute); margin-top: var(--br-near-group); }
+
+/* ---- 記事ページ ---- */
+.article-head { align-items: center; gap: var(--br-near-thing) var(--br-near-group); }
+.article-intro { display: grid; gap: var(--br-near-attribute); }
+.article-head h1 { font: var(--br-type-title); }
+.keep { white-space: nowrap; }
+.target { font: var(--br-type-label); }
+.hero-grid { align-items: center; }
+.hero-text { display: grid; gap: var(--br-near-attribute); }
+.hero-art { display: block; width: 100%; height: auto; mix-blend-mode: multiply; mask-image: radial-gradient(ellipse 70% 70% at center, #000 65%, transparent 100%); }
+@media (min-width: 64rem) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--br-near-group); }
+}
+.hero-image { display: block; width: 100%; height: auto; border-radius: var(--br-shape-thing); }
+.article-head figcaption { margin: var(--br-near-part) 0 0; }
+@media (min-width: 64rem) {
+  .article-head { grid-template-columns: minmax(0, 1fr) 38rem; }
+  .article-head h1 { font-size: 2.25rem; }
+}
+.reading { display: grid; grid-template-columns: minmax(0, 44rem); justify-content: center; gap: var(--br-near-group); }
+
+/* 目次。狭い画面では、押すと開く形で要約の下に置く */
+.toc-fold { border-block: var(--br-shape-line-width) solid var(--br-color-line); font: var(--br-type-label); }
+.toc-fold summary { padding-block: var(--br-near-attribute); font-weight: var(--br-weight-name); cursor: pointer; }
+.toc-fold ul { padding-bottom: var(--br-near-attribute); }
+.toc-fold a { display: flex; align-items: center; min-height: var(--br-reach-target); padding-inline: var(--br-near-attribute); color: var(--br-color-record); }
+/* 広い画面では右に固定し、読んでいる章に印を付ける（印は client.ts） */
+.toc { display: none; }
+@media (min-width: 64rem) {
+  .reading { grid-template-columns: minmax(0, 44rem) 13rem; justify-content: space-between; }
+  .reading > :not(.toc) { grid-column: 1; }
+  .toc-fold { display: none; }
+  .toc { display: block; grid-area: 1 / 2 / span 3 / 3; }
+  .toc nav { position: sticky; top: var(--br-near-thing); max-height: calc(100vh - 2 * var(--br-near-thing)); overflow-y: auto; font: var(--br-type-label); }
+  .toc p { padding: 0 var(--br-near-attribute) var(--br-near-part); font-weight: var(--br-weight-name); }
+  .toc a { display: block; padding: var(--br-near-part) var(--br-near-attribute); border-left: var(--br-shape-line-width-strong) solid transparent; color: var(--br-color-ink-soft); text-decoration: none; }
+  .toc a:hover { color: var(--br-color-record); text-decoration: underline; text-underline-offset: 0.25em; }
+  .toc a:focus-visible { outline-offset: calc(-1 * var(--br-shape-line-width-strong)); }
+  .toc [aria-current] { border-left-color: var(--br-color-record); color: var(--br-color-ink); font-weight: var(--br-weight-name); }
+}
+
+.prose { min-width: 0; overflow-wrap: anywhere; }
+.prose > * + * { margin-top: var(--br-near-attribute); }
+.prose h2 { margin-top: var(--br-near-context); font: var(--br-type-title); }
+.prose > h2:first-child { margin-top: 0; }
+.prose h3 { margin-top: var(--br-near-group); font: var(--br-type-name); }
+.prose :is(ul, ol):not([class]) { padding-left: 1.5em; list-style: revert; }
+/* 参考ページの項目。間隔は .stack が付ける */
+.prose .stack > li { margin: 0; }
+.prose .stack h3 { margin: 0 0 var(--br-near-word); }
+.prose li + li { margin-top: var(--br-near-word); }
+.prose a { color: var(--br-color-record); text-underline-offset: 0.25em; }
+.prose code { font-family: var(--br-font-record); }
+.cited > * + * { margin-top: var(--br-near-attribute); }
+.cited > .claim-source { margin-top: var(--br-near-part); }
+.claim > * + * { margin-top: var(--br-near-part); }
+.claim-source { display: flex; gap: var(--br-near-word); color: var(--br-color-ink-soft); font: var(--br-type-note); }
+.claim-source > span { flex: none; }
+.prose .claim-source-list { display: grid; gap: var(--br-near-part); margin: 0; padding: 0; list-style: none; }
+.prose .claim-source-list li { margin: 0; }
+.claim[data-kind='reading'] { border: var(--br-shape-line-width-strong) var(--br-line-derived) var(--br-color-record); background: transparent; }
+
+/* 導線の図。bridge-ui の Flow は「いまどこか」を示す部品なので、手順の説明には使わない */
+.flow { display: grid; gap: var(--br-near-thing); counter-reset: step; }
+.flow > li { position: relative; display: grid; gap: var(--br-near-part); padding-left: var(--br-near-group); counter-increment: step; }
+.flow > li::before { content: counter(step); position: absolute; left: 0; width: var(--br-near-thing); color: var(--br-color-record); font-weight: var(--br-weight-name); text-align: center; }
+.flow > li:not(:last-child)::after { content: ''; position: absolute; left: calc(var(--br-near-thing) / 2); top: var(--br-near-group); bottom: calc(-1 * var(--br-near-attribute)); border-left: var(--br-shape-line-width-strong) var(--br-line-fact) var(--br-color-record); }
+.flow .branch { padding-left: var(--br-near-attribute); border-left: var(--br-shape-line-width-strong) var(--br-line-open) var(--br-color-line-strong); font: var(--br-type-label); }
+figcaption { margin-bottom: var(--br-near-attribute); }
+
+/* ---- 自作のワイヤー（略図）。操作できる部品に見えないよう、影や色は使わない ---- */
+.prose .wire { margin-block: var(--br-near-thing); }
+.wire figcaption { display: grid; gap: var(--br-near-word); }
+.wire-body { display: grid; gap: var(--br-near-thing); }
+@media (min-width: 48rem) { .wire-body { grid-template-columns: 20rem minmax(0, 1fr); align-items: start; } }
+.wire-frame { display: grid; gap: var(--br-near-part); padding: var(--br-near-attribute); border: var(--br-shape-line-width-strong) var(--br-line-fact) var(--br-color-line-strong); border-radius: var(--br-shape-thing); background: var(--br-color-surface); font: var(--br-type-note); }
+.wire[data-kind='assumed'] .wire-frame { border-style: var(--br-line-derived); border-color: var(--br-color-record); background: transparent; }
+.wire-notes { display: grid; gap: var(--br-near-attribute); font: var(--br-type-label); }
+.prose .wire-notes li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--br-near-part); margin: 0; }
+.pin { display: inline-grid; flex: none; place-items: center; width: var(--br-icon-plain); height: var(--br-icon-plain); border-radius: var(--br-shape-mark); background: var(--br-color-record); color: var(--br-color-surface); font: var(--br-type-note); font-weight: var(--br-weight-name); line-height: 1; }
+.w-row { display: flex; align-items: center; gap: var(--br-near-part); }
+.w-row > .pin { margin-left: auto; }
+.w-wrap { flex-wrap: wrap; }
+.w-stack { display: grid; gap: var(--br-near-attribute); }
+.w-box { padding: var(--br-near-part); border: var(--br-shape-line-width) solid var(--br-color-line-strong); border-radius: var(--br-shape-thing); }
+.w-bar { flex: 1; min-width: var(--br-near-thing); height: var(--br-near-part); border-radius: var(--br-shape-thing); background: var(--br-color-line); }
+.w-lines { display: grid; gap: var(--br-near-part); }
+.w-lines > :last-child { width: 60%; }
+.w-field { flex: 1; padding: var(--br-near-word) var(--br-near-part); border: var(--br-shape-line-width) solid var(--br-color-line-strong); color: var(--br-color-ink-soft); white-space: nowrap; }
+.w-tag { color: var(--br-color-ink-soft); white-space: nowrap; }
+.w-act { padding: var(--br-near-word) var(--br-near-part); border-radius: var(--br-shape-thing); background: var(--br-color-ink-soft); color: var(--br-color-surface); text-align: center; white-space: nowrap; }
+.w-wide { flex: 1; padding-block: var(--br-near-part); }
+.w-icon { flex: none; width: var(--br-near-thing); height: var(--br-near-thing); border-radius: var(--br-shape-mark); background: var(--br-color-line); }
+.w-three { justify-content: space-around; }
+.w-three > span { display: grid; justify-items: center; gap: var(--br-near-word); }
+.w-gap { color: var(--br-color-ink-soft); text-align: center; }
+.w-cut { padding-top: var(--br-near-part); border-top: var(--br-shape-line-width) var(--br-line-open) var(--br-color-line-strong); }
+.w-table { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr 1fr; border-top: var(--br-shape-line-width) solid var(--br-color-line); text-align: center; }
+.w-table > * { display: flex; align-items: center; justify-content: center; gap: var(--br-near-word); padding: var(--br-near-part) var(--br-near-word); border-bottom: var(--br-shape-line-width) solid var(--br-color-line); }
+.w-table > :nth-child(4n + 1) { justify-content: start; text-align: left; }
+.w-pick { background: var(--br-color-record-wash); font-weight: var(--br-weight-name); }
+
+.prose img { display: block; width: 100%; height: auto; border-radius: var(--br-shape-thing); }

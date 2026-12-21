@@ -1,0 +1,22 @@
+---
+/** 操作の流れ。記事では <Flow steps={frontmatter.flow} /> と書く */
+interface Props {
+  steps: { step: string; note?: string; branch?: string }[];
+}
+const { steps } = Astro.props;
+---
+
+<figure>
+  <figcaption class="br-hint">操作の流れ。破線は分岐や戻り道です。</figcaption>
+  <ol class="flow">
+    {
+      steps.map(({ step, note, branch }) => (
+        <li>
+          <strong>{step}</strong>
+          {note && <span>{note}</span>}
+          {branch && <span class="branch">{branch}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</figure>

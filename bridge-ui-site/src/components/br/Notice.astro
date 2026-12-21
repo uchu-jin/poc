@@ -1,0 +1,12 @@
+---
+/** bridge-ui の Notice と同じ構造 */
+import Icon from './Icon.astro';
+interface Props { tone: 'caution' | 'record'; happened: string; now?: string }
+const { tone, happened, now } = Astro.props;
+---
+
+<div class="br-notice" data-tone={tone} role="status">
+  <span class="br-notice-mark"><Icon name={tone === 'caution' ? 'caution' : 'info'} /></span>
+  <p class="br-notice-happened">{happened}</p>
+  {now && <p>{now}</p>}
+</div>
