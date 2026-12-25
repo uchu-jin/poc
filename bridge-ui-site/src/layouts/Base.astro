@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Analytics from '../components/Analytics.astro';
 import Logo from '../components/Logo.astro';
 import Notice from '../components/br/Notice.astro';
 import { hasServiceGroups } from '../lib/content';
@@ -18,6 +19,8 @@ const { title, description = site.description, type = 'website', noindex = false
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}：${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const path = Astro.url.pathname;
+// npm run dev の時だけ、記事から編集画面（editor/）へ移れるようにする
+const editing = import.meta.env.DEV ? path.match(/^\/articles\/([a-z0-9-]+)\/$/)?.[1] : undefined;
 const nav = [
   { href: '/articles/', label: '記事一覧' },
   // 同じサービスの記事が2本そろうまでは、記事一覧と同じ内容になるので出さない
@@ -41,7 +44,7 @@ const footer = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title ?? fullTitle} />
     <meta property="og:description" content={description} />
@@ -63,6 +66,7 @@ const footer = [
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    <Analytics />
   </head>
   <body class="br">
     <a class="skip" href="#main">本文へ移動</a>
@@ -95,6 +99,7 @@ const footer = [
         )
       }
     </main>
+    {editing && <a class="br-action edit-link" href={`/edit/?article=${editing}`}>この記事を直す</a>}
     <footer class="site-foot">
       <div class="wrap">
         <p class="br-hint">運営：{site.operator}</p>

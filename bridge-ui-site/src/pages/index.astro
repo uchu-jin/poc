@@ -8,8 +8,7 @@ import { getArticles } from '../lib/content';
 import { site } from '../lib/site';
 
 const articles = await getArticles();
-const featured = articles.find((a) => a.data.featured) ?? articles[0];
-const latest = articles.filter((a) => a !== featured).slice(0, 6);
+const latest = articles.slice(0, 6);
 ---
 
 <Base
@@ -34,25 +33,14 @@ const latest = articles.filter((a) => a !== featured).slice(0, 6);
 
   <Needs articles={articles} />
 
-  <section class="section" aria-labelledby="featured-title">
-    <div class="section-head"><h2 id="featured-title">注目の記事</h2></div>
+  <section class="section" aria-labelledby="latest-title">
+    <div class="section-head"><h2 id="latest-title">最新記事</h2></div>
     {
-      featured ? (
-        <ArticleItem article={featured} featured />
+      latest.length > 0 ? (
+        <ul class="br-collection-list">{latest.map((article) => <ArticleItem article={article} />)}</ul>
       ) : (
         <div class="br-collection-message"><p>記事はまだありません。</p></div>
       )
     }
   </section>
-
-  {
-    latest.length > 0 && (
-      <section class="section">
-        <div class="section-head">
-          <h2>最新記事</h2>
-        </div>
-        <ul class="br-collection-list">{latest.map((article) => <ArticleItem article={article} />)}</ul>
-      </section>
-    )
-  }
 </Base>

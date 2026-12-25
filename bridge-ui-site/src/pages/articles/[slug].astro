@@ -36,10 +36,9 @@ if (missing.length > 0) throw new Error(`${article.id}: 見出しが足りませ
 
 // 「電話が多い」のような短いかぎかっこは、途中で折り返さない
 const titleParts = data.title.split(/(「[^」]{1,10}」)/).filter(Boolean);
-// 本文の後に付く「自分の設計で使うなら」「調べた範囲」「出典」も目次に入れる
+// 本文の後に付く「調べた範囲」「出典」も目次に入れる
 const toc = [
   ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text })),
-  ...(data.lessons.length > 0 ? [{ id: 'lessons', text: '自分の設計で使うなら' }] : []),
   { id: 'subject', text: '調べた範囲' },
   { id: 'references', text: '出典' },
 ];
@@ -111,18 +110,11 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
         </nav>
       </details>
 
-      <div class="prose">
-        {data.essay && <p class="br-hint">画面と公開資料をもとにした、筆者の読み解きです。</p>}
+      <div class="prose" id="body">
         <Content components={{ Flow, Official, Reading, Wire }} />
 
         {
-          data.lessons.length > 0 && (
-            <>
-              <h2 id="lessons">自分の設計で使うなら</h2>
-              <ul>{data.lessons.map((lesson) => <li>{lesson.text}</li>)}</ul>
-              <p><a class="br-link" href="/#needs">ほかの記事の考え方を、困りごとから探す</a></p>
-            </>
-          )
+          data.lessons.length > 0 && <p><a class="br-link" href="/#needs">ほかの記事の考え方を、課題から探す</a></p>
         }
 
         <h2 id="subject">調べた範囲</h2>

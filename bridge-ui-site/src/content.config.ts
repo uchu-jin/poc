@@ -15,7 +15,7 @@ const articles = defineCollection({
   }),
   schema: ({ image }) => z.object({
     title: z.string().max(60),
-    /** 冒頭の一文。「何の記事か」「何が変わったか」を書く。meta description にも使う */
+    /** 冒頭の文。気になった点から始め、「〜の画面を見て考えました」のように書く。「〜の記事です」とは書かない（取材記事に見えるため）。meta description にも使う */
     description: z.string().min(30).max(140),
     /** 主なテーマ。絞り込みに使うので、なるべく1つにする */
     themes: z.array(z.enum(['ai', 'ui', 'ux', 'ia'])).min(1),
@@ -23,7 +23,6 @@ const articles = defineCollection({
     publishedAt: z.coerce.date(),
     /** 事実と出典を最後に確かめた日 */
     checkedAt: z.coerce.date(),
-    featured: z.boolean().default(false),
     /** 画面を見た筆者の読み解きとして、文章で書く形。見出しは自由。冒頭は学べることだけを出し、公式の説明は枠で囲まない。false にすると、課題・仮説・改善の見出しで区切る前の形になる */
     essay: z.boolean().default(true),
     /** 話題の雰囲気が伝わる絵（横長、幅1200以上）。記事の先頭、一覧、共有用の画像に使う */
@@ -40,8 +39,10 @@ const articles = defineCollection({
       /** この記事で学べること。ほかの設計でも使える形で、1文で書く */
       takeaway: z.string().max(80),
     }),
-    /** 自分の設計で使うなら（3つまで）。本文のあとと、トップの「困りごとから探す」に出す。記事を読んでいない人にも分かる1文で書く */
-    lessons: z.array(z.object({ need: z.enum(needIds), text: z.string().max(60) })).max(3).default([]),
+    /** ほかの設計でも使える考え方（3つまで）。トップの「課題から探す」にだけ出す。記事の気づきは、本文の最後に1つだけ書く。記事を読んでいない人にも分かる1文で書く。
+     *  example は、そのサービスが実際にどうしたか。トップにだけ出す。
+     *  section は、その話が書いてある節の見出し。トップのリンクがそこへ飛ぶ。書き出しに書いてある時は省く */
+    lessons: z.array(z.object({ need: z.enum(needIds), text: z.string().max(60), example: z.string().max(60), section: z.string().optional() })).max(3).default([]),
     /** 調べた範囲。本文のあとに出す */
     subject: z.object({
       screen: z.string(),

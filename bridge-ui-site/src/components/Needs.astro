@@ -1,34 +1,55 @@
 ---
+import { render } from 'astro:content';
 import { getService, type Article } from '../lib/content';
 import { groupByNeed } from '../lib/needs';
 
-/** 設計の困りごとから、使える考え方と、その元になった記事を引く */
+/** 設計の課題から、使える考え方と、その元になった記事を引く。
+ *  縦に長くならないよう、最初は課題名だけを見せ、開くのは1つずつにする（details の name をそろえる） */
 interface Props {
   articles: Article[];
 }
 const groups = groupByNeed(Astro.props.articles);
+/** 幅が広い時の左右の列。列ごとに分けておくと、片方を開いても、もう片方は動かない */
+const half = Math.ceil(groups.length / 2);
+const columns = [groups.slice(0, half), groups.slice(half)].filter((column) => column.length > 0);
 const names = new Map(await Promise.all(Astro.props.articles.map(async (a) => [a.id, (await getService(a)).data.name] as const)));
+const headings = new Map(await Promise.all(Astro.props.articles.map(async (a) => [a.id, (await render(a)).headings] as const)));
+
+/** その話が書いてある節へのリンク。見出しを変えて飛び先がなくなったら、ビルドを止める */
+const target = (id: string, section?: string) => {
+  if (!section) return `/articles/${id}/#body`;
+  const heading = headings.get(id)?.find((h) => h.text === section);
+  if (!heading) throw new Error(`${id}: lessons の section「${section}」と同じ見出しが、本文にありません。`);
+  return `/articles/${id}/#${heading.slug}`;
+};
 ---
 
 {
   groups.length > 0 && (
     <section class="needs" id="needs" aria-labelledby="needs-title">
       <div class="section-head">
-        <h2 id="needs-title">困りごとから探す</h2>
+        <h2 id="needs-title">課題から探す</h2>
       </div>
-      {groups.map((need, i) => (
-        <details open={i === 0}>
-          <summary>{need.label}</summary>
-          <ul class="stack">
-            {need.lessons.map(({ text, article }) => (
-              <li>
-                <p>{text}</p>
-                <a class="br-link" href={`/articles/${article.id}/`}>{names.get(article.id)}の例を読む</a>
-              </li>
+      <p class="needs-lead">ユーザーがつまずく場面から、設計の考え方を探せます。</p>
+      <div class="needs-columns">
+        {columns.map((column) => (
+          <div>
+            {column.map((need) => (
+              <details name="needs">
+                <summary>{need.label}<span class="needs-count">{need.lessons.length}件</span></summary>
+                <ul class="stack">
+                  {need.lessons.map(({ text, example, section, article }) => (
+                    <li>
+                      <a class="br-link" href={target(article.id, section)}>{text}</a>
+                      <p>{names.get(article.id)}：{example}</p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             ))}
-          </ul>
-        </details>
-      ))}
+          </div>
+        ))}
+      </div>
     </section>
   )
 }

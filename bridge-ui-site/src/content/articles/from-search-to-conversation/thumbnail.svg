@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" width="1344" height="756">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf8"/><stop offset="1" stop-color="#eceee9"/></linearGradient>
+<linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b4f7c"/><stop offset="1" stop-color="#2f3358"/></linearGradient>
+<linearGradient id="sc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fbfa"/><stop offset="1" stop-color="#dcefee"/></linearGradient>
+<linearGradient id="me" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fd0c2"/><stop offset="1" stop-color="#4fb3a6"/></linearGradient>
+<linearGradient id="ai" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1effc"/></linearGradient>
+<linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f1ea"/></linearGradient>
+<linearGradient id="clip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b48f"/><stop offset="1" stop-color="#e98d6c"/></linearGradient>
+<linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d4f6"/><stop offset="1" stop-color="#b9b1ee"/></linearGradient>
+<linearGradient id="hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f86e4"/><stop offset="1" stop-color="#6a63cf"/></linearGradient>
+<linearGradient id="cloud" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfeee8"/><stop offset="1" stop-color="#d3cdf6"/></linearGradient>
+<filter id="s" x="-30%" y="-30%" width="160%" height="190%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#40485a" flood-opacity=".22"/></filter>
+<filter id="b" x="-20%" y="-150%" width="140%" height="400%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1344" height="756" fill="url(#bg)"/>
+<ellipse cx="672" cy="676" rx="470" ry="30" fill="#6f7686" opacity=".28" filter="url(#b)"/>
+<g transform="translate(160 120)" filter="url(#s)"><path d="M28 70a28 28 0 0 1 2-56 40 40 0 0 1 74-8 32 32 0 0 1 22 64z" fill="url(#cloud)"/></g>
+<g transform="translate(1040 96) scale(.8)" filter="url(#s)"><path d="M28 70a28 28 0 0 1 2-56 40 40 0 0 1 74-8 32 32 0 0 1 22 64z" fill="url(#cloud)"/></g>
+<!-- 病院 -->
+<g filter="url(#s)">
+<rect x="900" y="330" width="250" height="320" rx="18" fill="url(#hw)"/>
+<path d="M900 348a18 18 0 0 1 18-18h214a18 18 0 0 1 18 18v20h-250z" fill="url(#hr)"/>
+<g fill="#fff" opacity=".85">
+<rect x="932" y="404" width="44" height="40" rx="8"/><rect x="1003" y="404" width="44" height="40" rx="8"/><rect x="1074" y="404" width="44" height="40" rx="8"/>
+<rect x="932" y="470" width="44" height="40" rx="8"/><rect x="1074" y="470" width="44" height="40" rx="8"/>
+</g>
+<rect x="990" y="540" width="70" height="110" rx="10" fill="#6a63cf"/>
+<circle cx="1025" cy="268" r="44" fill="#fff"/>
+<path d="M1013 240h24v16h16v24h-16v16h-24v-16h-16v-24h16z" fill="#ef8f7a"/>
+</g>
+<!-- 点線 -->
+<path d="M540 300C650 230 780 220 880 270" fill="none" stroke="#6a63cf" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 18" opacity=".8"/>
+<path d="M866 250l22 22-30 6z" fill="#6a63cf" opacity=".8"/>
+<!-- スマートフォン -->
+<g filter="url(#s)" transform="rotate(-6 400 400)">
+<rect x="270" y="150" width="270" height="500" rx="40" fill="url(#ph)"/>
+<rect x="288" y="172" width="234" height="456" rx="26" fill="url(#sc)"/>
+<rect x="370" y="184" width="70" height="12" rx="6" fill="#2f3358" opacity=".5"/>
+<rect x="306" y="226" width="160" height="56" rx="22" fill="url(#ai)" stroke="#d6d1f3" stroke-width="2"/>
+<rect x="326" y="246" width="96" height="10" rx="5" fill="#b9b1ee"/><rect x="326" y="262" width="60" height="8" rx="4" fill="#d6d1f3"/>
+<rect x="350" y="304" width="154" height="50" rx="22" fill="url(#me)"/>
+<rect x="370" y="322" width="100" height="10" rx="5" fill="#fff" opacity=".9"/>
+<rect x="306" y="376" width="180" height="76" rx="22" fill="url(#ai)" stroke="#d6d1f3" stroke-width="2"/>
+<rect x="326" y="396" width="120" height="10" rx="5" fill="#b9b1ee"/><rect x="326" y="414" width="136" height="8" rx="4" fill="#d6d1f3"/><rect x="326" y="430" width="80" height="8" rx="4" fill="#d6d1f3"/>
+<rect x="380" y="474" width="124" height="50" rx="22" fill="url(#me)"/>
+<rect x="400" y="492" width="72" height="10" rx="5" fill="#fff" opacity=".9"/>
+<rect x="306" y="566" width="198" height="40" rx="20" fill="#fff" stroke="#cfd8dc" stroke-width="2"/>
+<circle cx="484" cy="586" r="12" fill="#4fb3a6"/>
+</g>
+<!-- 受診メモ -->
+<g filter="url(#s)" transform="rotate(5 690 500)">
+<rect x="590" y="380" width="200" height="250" rx="16" fill="url(#pa)"/>
+<rect x="650" y="364" width="80" height="34" rx="10" fill="url(#clip)"/>
+<g fill="#cfc9ee"><rect x="616" y="428" width="120" height="12" rx="6"/></g>
+<g fill="#e3e0ef"><rect x="616" y="462" width="148" height="9" rx="4.5"/><rect x="616" y="486" width="132" height="9" rx="4.5"/><rect x="616" y="510" width="148" height="9" rx="4.5"/><rect x="616" y="534" width="104" height="9" rx="4.5"/></g>
+<circle cx="742" cy="588" r="18" fill="#7fd0c2"/><path d="M733 588l7 7 12-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<!-- 飾り -->
+<circle cx="230" cy="420" r="9" fill="#ef8f7a" opacity=".8"/><circle cx="1210" cy="560" r="8" fill="#7fd0c2"/><circle cx="830" cy="150" r="7" fill="#f1b548"/>
+<path d="M1180 250q14-18 28 0t28 0" fill="none" stroke="#ef8f7a" stroke-width="5" stroke-linecap="round"/>
+<path d="M150 560q14-18 28 0t28 0" fill="none" stroke="#8f86e4" stroke-width="5" stroke-linecap="round"/>
+</svg>

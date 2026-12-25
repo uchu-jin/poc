@@ -1,24 +1,11 @@
 ---
-/** サイトのロゴ。橋のアーチと、その下の点（なぜ）で「？」を思わせる形。色は bridge-ui の値を使う。
-    ほかの場所で使うための、色を固定した版は src/assets/logo/ にある。形を変えるときは両方と public/favicon.svg を直す */
+import { Image } from 'astro:assets';
+import logo from '../assets/logo/bridgeui.png';
+/** サイトのロゴ。名前はリンク側の aria-label で伝えるので、alt は空にする */
 ---
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 98" class="logo" aria-hidden="true">
-  <path d="M6 3H86A6 6 0 0 1 92 9V69A6 6 0 0 1 86 75H74V61A28 28 0 0 0 18 61V75H6A6 6 0 0 1 0 69V9A6 6 0 0 1 6 3Z" class="ink" /><circle cx="46" cy="63" r="12" class="accent" />
-  <g transform="translate(122)" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-    <g class="ink-line">
-      <path d="M0 8V70M60 30V70M60 50A20 20 0 0 1 77 30.3M95 30V70M153 8V70M211 30V71A19 19 0 0 1 175 79M229 50H269A20 20 0 1 0 262.5 65" />
-      <circle cx="20" cy="50" r="20" /><circle cx="133" cy="50" r="20" /><circle cx="191" cy="50" r="20" />
-    </g>
-    <path d="M295 8V48A22 22 0 0 0 339 48V8M361 8V70" class="accent-line" />
-    <circle cx="95" cy="11" r="6.5" class="ink" stroke="none" />
-  </g>
-</svg>
+<Image class="logo" src={logo} alt="" height={96} densities={[1]} loading="eager" />
 
 <style>
-  .logo { display: block; width: auto; height: var(--br-near-group); }
-  .ink { fill: var(--br-color-ink); }
-  .ink-line { stroke: var(--br-color-ink); }
-  .accent { fill: var(--br-color-you); }
-  .accent-line { stroke: var(--br-color-you); }
+  .logo { display: block; width: auto; height: 2.25rem; }
 </style>

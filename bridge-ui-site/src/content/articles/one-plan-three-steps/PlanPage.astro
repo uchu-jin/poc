@@ -1,0 +1,10 @@
+<p class="d-big"><b>プランはひとつ</b><span class="pin">1</span></p>
+<div class="d-panel">
+  <p>使った量で自動で切り替わる<span class="pin">2</span></p>
+  {[['40GBまで', '3,135円', 33.3], ['60GBまで', '4,125円', 50], ['120GBまで', '5,115円', 100]].map(([gb, yen, w]) => (
+    <div class="d-step"><div class="d-line"><span>{gb}</span><b class="d-big">{yen}</b></div><div class="d-track"><span class="d-fill" style={`width:${w}%`}></span></div></div>
+  ))}
+</div>
+<div class="d-panel">
+  <div class="d-line"><span>使いすぎが不安な方<span class="pin">3</span></span><span class="d-btn-line">上限設定</span></div>
+</div>

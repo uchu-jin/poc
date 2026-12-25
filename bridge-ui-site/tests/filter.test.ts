@@ -30,12 +30,12 @@ it('足りない見出しを挙げる', () => {
   expect(missingHeadings([...body, '改善'], false)).toEqual(['工夫']);
 });
 
-it('考え方を困りごとごとに集め、まだない困りごとは出さない', () => {
-  const article = (id: string, lessons: { need: 'choices' | 'trust'; text: string }[]) => ({ id, data: { lessons } });
-  const a = article('a', [{ need: 'trust', text: '1' }, { need: 'choices', text: '2' }]);
-  const b = article('b', [{ need: 'choices', text: '3' }]);
+it('考え方を課題ごとに集め、まだない課題は出さない', () => {
+  const article = (id: string, lessons: { need: 'choices' | 'worry'; text: string; example: string }[]) => ({ id, data: { lessons } });
+  const a = article('a', [{ need: 'worry', text: '1', example: '' }, { need: 'choices', text: '2', example: '' }]);
+  const b = article('b', [{ need: 'choices', text: '3', example: '' }]);
   const groups = groupByNeed([a, b]);
-  expect(groups.map((g) => g.id)).toEqual(['choices', 'trust']);
+  expect(groups.map((g) => g.id)).toEqual(['choices', 'worry']);
   expect(groups[0].lessons.map((l) => [l.text, l.article.id])).toEqual([['2', 'a'], ['3', 'b']]);
   expect(groupByNeed([])).toEqual([]);
 });
