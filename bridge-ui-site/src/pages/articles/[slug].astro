@@ -60,7 +60,8 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
     headline: data.title,
     description: data.description,
     datePublished: data.publishedAt.toISOString(),
-    dateModified: data.checkedAt.toISOString(),
+    // 確かめた日が公開より前でも、更新日が公開日より古くならないようにする
+    dateModified: new Date(Math.max(data.publishedAt.getTime(), data.checkedAt.getTime())).toISOString(),
     inLanguage: 'ja',
     ...(image && { image: new URL(image, Astro.site).href }),
     mainEntityOfPage: url,

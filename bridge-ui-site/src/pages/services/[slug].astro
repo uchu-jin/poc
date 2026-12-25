@@ -18,7 +18,7 @@ interface Props {
 const { service, articles } = Astro.props;
 ---
 
-<Base title={`${service.data.name}の記事`} description={`${service.data.name}を扱った記事の一覧です。${service.data.summary}`}>
+<Base title={`${service.data.name}の記事`} description={`${service.data.name}を扱った記事の一覧です。${service.data.summary}`} noindex={articles.length < 2}>
   <div class="page-head">
     <h1 class="page-title">{service.data.name}</h1>
     <p class="lede">{service.data.summary}</p>

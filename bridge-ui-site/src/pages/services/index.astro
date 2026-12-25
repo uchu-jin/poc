@@ -1,7 +1,7 @@
 ---
 import Thing from '../../components/br/Thing.astro';
 import Base from '../../layouts/Base.astro';
-import { getArticles } from '../../lib/content';
+import { getArticles, hasServiceGroups } from '../../lib/content';
 import { getCollection } from 'astro:content';
 
 const articles = await getArticles();
@@ -11,7 +11,7 @@ const services = (await getCollection('services'))
   .sort((a, b) => b.items.length - a.items.length);
 ---
 
-<Base title="サービス別" description="同じサービスを扱った記事をまとめて読めます。">
+<Base title="サービス別" description="同じサービスを扱った記事をまとめて読めます。" noindex={!(await hasServiceGroups())}>
   <div class="page-head">
     <h1 class="page-title">サービス別</h1>
     <p class="lede">同じサービスを扱った記事をまとめて読めます。</p>
