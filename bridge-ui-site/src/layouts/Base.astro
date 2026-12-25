@@ -43,6 +43,8 @@ const footer = [
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {/* Google Search Console の所有者の確認。消すと確認が外れる */}
+    <meta name="google-site-verification" content="e0fTgNXkoNoG04z458HaazBDzKVzkmaZrZaoBgWgfdE" />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <meta property="og:site_name" content={site.name} />
