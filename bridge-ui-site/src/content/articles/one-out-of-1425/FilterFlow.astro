@@ -1,0 +1,27 @@
+<div class="flow">
+  <div class="count"><span class="bar all"></span><span><b>1,425</b> 製品</span></div>
+  <p class="step">↓ 「<b>一人暮らし向け掃除機</b>」を押す<span class="pin">1</span></p>
+  <div class="terms">
+    <p class="step">2つの条件に変わる<span class="pin">2</span></p>
+    <div class="chips"><span class="chip">15,000円まで <i>×</i></span><span class="chip">スティック <i>×</i></span></div>
+  </div>
+  <p class="step">↓</p>
+  <div class="count"><span class="bar few"></span><span><b>195</b> 製品</span><span class="pin">3</span></div>
+</div>
+<style>
+  .flow { display: grid; gap: var(--br-near-attribute); }
+  .flow p { margin: 0; }
+  .step { display: flex; align-items: center; }
+  .step .pin { margin-left: var(--br-near-part); }
+  .count { display: flex; align-items: center; gap: var(--br-near-attribute); white-space: nowrap; }
+  .count b { font-size: var(--br-text-name); }
+  .count > :last-child { flex: none; }
+  /* 棒の長さは製品の数に比例（195 ÷ 1,425 ＝ 約14%） */
+  .bar { height: 1.75rem; border-radius: var(--br-shape-thing); }
+  .all { flex: 1; background: var(--br-color-line-strong); }
+  .few { width: calc((100% - 7rem) * 0.137); background: var(--br-color-record); }
+  .terms { display: grid; gap: var(--br-near-part); padding: var(--br-near-attribute); border-radius: var(--br-shape-thing); background: var(--br-color-record-wash); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--br-near-part); }
+  .chip { padding: var(--br-near-part) var(--br-near-attribute); border: var(--br-shape-line-width) solid var(--br-color-line-strong); border-radius: var(--br-shape-thing); background: var(--br-color-surface); font-weight: var(--br-weight-name); }
+  .chip i { margin-left: var(--br-near-part); color: var(--br-color-ink-soft); font-style: normal; }
+</style>

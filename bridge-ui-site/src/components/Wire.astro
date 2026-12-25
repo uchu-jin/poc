@@ -1,27 +1,40 @@
 ---
+import OutLink from './OutLink.astro';
+
 /** 他社画面のスクリーンショットの代わりに載せる、自作の略図。番号が図と説明をつなぐ。
-    seen＝実際に見た画面（実線）、assumed＝見ていない画面を説明文から組み立てた想像図（点線） */
+    seen＝実際に見た画面（実線）、assumed＝見ていない画面を説明文から組み立てた想像図（点線）、
+    summary＝公式の説明で確かめた内容をまとめた図。画面の形には描かない（実線） */
 interface Props {
   title: string;
-  kind: 'seen' | 'assumed';
+  kind: 'seen' | 'assumed' | 'summary';
   /** 図を見られない人に、配置を言葉で伝える */
   alt: string;
   notes: string[];
+  /** 図のもとになった実際のページ。assumed と summary の時は、もとにした説明が載っているページ */
+  page: { title: string; url: string };
+  /** 図を本文の幅いっぱいに広げ、番号の説明を図の下に並べる */
+  wide?: boolean;
 }
-const { title, kind, alt, notes } = Astro.props;
+const hints = {
+  seen: '実際の画面を見て、要点だけを描いた略図です。',
+  assumed: '画面は見ていません。公式の説明から組み立てた想像図です。',
+  summary: '公式の説明をまとめた図です。実際の画面の形ではありません。',
+};
+const { title, kind, alt, notes, page, wide } = Astro.props;
 ---
 
 <figure class="wire" data-kind={kind}>
   <figcaption>
     <strong>{title}</strong>
     <span class="br-hint">
-      {kind === 'seen' ? '実際の画面を見て、要点だけを描いた略図です。' : '画面は見ていません。公式の説明から組み立てた想像図です。'}
+      {hints[kind]}
     </span>
   </figcaption>
-  <div class="wire-body">
+  <div class="wire-body" data-wide={wide}>
     <div class="wire-frame" role="img" aria-label={alt}><slot /></div>
     <ol class="wire-notes">
       {notes.map((note, i) => <li><span class="pin" aria-hidden="true">{i + 1}</span><span>{note}</span></li>)}
     </ol>
   </div>
+  <div class="wire-page"><span>{kind === 'seen' ? '実際のページ：' : 'もとにした説明：'}</span><OutLink href={page.url} title={page.title} /></div>
 </figure>

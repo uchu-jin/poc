@@ -1,14 +1,42 @@
 ---
+import OutLink from '../components/OutLink.astro';
 import Base from '../layouts/Base.astro';
+import { gtmId } from '../lib/site';
+// 計測を始めると（site.ts の gtmId）、説明も一緒に切り替わる
 ---
 
 <Base title="プライバシーポリシー" description="このサイトでの情報の扱いについて説明しています。">
   <div class="prose" style="max-width: 44rem">
     <h1 class="page-title">プライバシーポリシー</h1>
-    <h2>ブラウザに保存する情報</h2>
-    <p>このサイトは、お使いのブラウザに情報を保存しません。</p>
-    <h2>アクセス解析と広告</h2>
-    <p>アクセス解析と広告は使っていません。使い始めるときは、先にこのページを更新します。</p>
+    {
+      gtmId ? (
+        <>
+          <h2>アクセス解析</h2>
+          <p>どの記事が読まれているかを知り、サイトを良くするために、Google LLCの「Google アナリティクス」と「Google タグマネージャー」を使っています。</p>
+          <p>ページを開くと、次の情報がGoogleに送られます。名前やメールアドレスは送りません。</p>
+          <ul>
+            <li>見たページのURLと題、見た日時、直前に見ていたページのURL</li>
+            <li>ページの中での操作（スクロール、外部サイトへのリンクを押したこと、サイト内で検索した言葉など）</li>
+            <li>端末やブラウザの種類、画面の大きさ、言語、おおよその地域</li>
+            <li>同じブラウザからの訪問かを見分けるための番号</li>
+          </ul>
+          <p>番号は、Cookieとしてお使いのブラウザに保存されます。ブラウザの設定でCookieを止めても、記事は読めます。計測そのものを止めたい時は、Googleの「オプトアウト アドオン」を使えます。</p>
+          <ul>
+            <li><OutLink href="https://policies.google.com/technologies/partner-sites?hl=ja" title="Googleによる情報の使い方" /></li>
+            <li><OutLink href="https://tools.google.com/dlpage/gaoptout?hl=ja" title="オプトアウト アドオン" /></li>
+          </ul>
+          <h2>広告</h2>
+          <p>広告は使っていません。使い始めるときは、先にこのページを更新します。</p>
+        </>
+      ) : (
+        <>
+          <h2>ブラウザに保存する情報</h2>
+          <p>このサイトは、お使いのブラウザに情報を保存しません。</p>
+          <h2>アクセス解析と広告</h2>
+          <p>アクセス解析と広告は使っていません。使い始めるときは、先にこのページを更新します。</p>
+        </>
+      )
+    }
     <h2>サイトの配信</h2>
     <p>サイトの配信にはCloudflareを使います。配信と安全のために、IPアドレスなどの通信の情報がCloudflareで処理されます。</p>
     <h2>お問い合わせ</h2>

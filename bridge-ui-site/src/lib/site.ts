@@ -1,5 +1,5 @@
 export const site = {
-  name: 'bridgeUI',
+  name: 'BridgeUI',
   tagline: '設計の「なぜ」をたどる',
   description:
     '身近なサービスの画面や体験を、課題と仮説から読み解きます。答えを覚えるのではなく、判断の仕方を学ぶためのサイトです。',
@@ -12,6 +12,11 @@ export const site = {
   contactUrl:
     'https://docs.google.com/forms/d/e/1FAIpQLScbrQh_DxkeVq4sKe2xVVpWkXrRRisMb9ggEjylKJQzRZwRsw/viewform',
 };
+
+/** Google タグマネージャーの ID（GTM- で始まる）。GA4 はこの中で設定してある。公開ページに出る値で、秘密ではない。
+ *  空にすると計測せず、プライバシーポリシーも「使っていません」になる */
+export const gtmId: string = 'GTM-MG52GFP7';
+if (gtmId && !/^GTM-[A-Z0-9]+$/.test(gtmId)) throw new Error(`タグマネージャーの ID の形が違います：${gtmId}`);
 
 export const themes = [
   { id: 'ai', label: 'AI' },

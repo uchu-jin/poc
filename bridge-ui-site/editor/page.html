@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja" data-theme="light" class="js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>記事を直す | BridgeUI</title>
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="stylesheet" href="/src/styles/global.css" />
+    <style>
+      .edit-bar { position: sticky; top: 0; z-index: 1; background: var(--br-color-surface); border-bottom: var(--br-shape-line-width) solid var(--br-color-line); }
+      .edit-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--br-near-part) var(--br-near-attribute); padding-block: var(--br-near-part); }
+      .edit-bar select { flex: 1 1 16rem; min-width: 0; }
+      .edit-body { width: min(46rem, 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: var(--br-near-thing); display: grid; gap: var(--br-near-attribute); }
+      .edit-body textarea { display: block; width: 100%; height: auto; resize: none; field-sizing: content; line-height: 1.8; }
+      .edit-item { display: grid; gap: .25rem; }
+      .edit-item[data-kind='heading'] { margin-top: var(--br-near-thing); }
+      .edit-item[data-kind='heading'] textarea { font-weight: 700; font-size: 1.25rem; }
+      .edit-row { display: flex; justify-content: space-between; gap: 1rem; }
+      .edit-item[data-changed] textarea { border-color: var(--br-color-you); }
+      .edit-item .br-label { padding: 0; background: none; color: var(--br-color-ink-soft); font-size: .875rem; }
+      #save:disabled { background: var(--br-color-sunken); border-color: var(--br-color-line); color: var(--br-color-ink-soft); cursor: default; }
+      #status:empty { display: none; }
+    </style>
+  </head>
+  <body class="br">
+    <header class="edit-bar">
+      <div class="wrap">
+        <select class="br-input" id="article" aria-label="直す記事"></select>
+        <button class="br-action" data-weight="main" id="save" type="button" disabled>保存する</button>
+        <button class="br-action" id="view" type="button">記事を見る</button>
+        <p class="br-hint" id="status" role="status"></p>
+      </div>
+    </header>
+    <main class="edit-body" id="body"></main>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const [select, saveButton, viewButton, status, body] = ['article', 'save', 'view', 'status', 'body'].map($);
+      const say = (text) => (status.textContent = text);
+      let slug = '', hash = '', items = [], saving = null;
+
+      const api = (path = '', init) => fetch('/edit/api/' + path, init);
+      const articleApi = () => '?article=' + encodeURIComponent(slug);
+      const draftKey = () => 'edit:' + slug;
+      const changes = () => Object.fromEntries(items.filter((i) => i.input.value !== i.saved).map((i) => [i.text.id, i.input.value]));
+
+      function refresh() {
+        const values = changes();
+        const count = Object.keys(values).length;
+        for (const i of items) {
+          i.root.toggleAttribute('data-changed', i.text.id in values);
+          if (i.count) i.count.textContent = `${i.input.value.trim().length} / ${i.text.max}字`;
+        }
+        saveButton.disabled = !count;
+        // 保存する前に画面が切り替わっても、書いた文を失わない
+        if (count) sessionStorage.setItem(draftKey(), JSON.stringify({ hash, values }));
+        else sessionStorage.removeItem(draftKey());
+        return count;
+      }
+
+      function show(data) {
+        hash = data.hash;
+        body.replaceChildren();
+        items = data.texts.map((text) => {
+          const root = document.createElement('div');
+          root.className = 'edit-item br-textfield';
+          root.dataset.kind = text.kind;
+          const row = document.createElement('div');
+          row.className = 'edit-row';
+          const label = document.createElement('label');
+          label.className = 'br-label';
+          label.htmlFor = 't' + text.id;
+          label.textContent = text.label;
+          row.append(label);
+          let count;
+          if (text.max) row.append((count = Object.assign(document.createElement('span'), { className: 'br-hint' })));
+          const input = Object.assign(document.createElement('textarea'), { className: 'br-input', id: 't' + text.id, value: text.value, rows: 1 });
+          const error = Object.assign(document.createElement('p'), { className: 'br-error', id: 'e' + text.id, hidden: true });
+          input.setAttribute('aria-describedby', error.id);
+          root.append(row, input, error);
+          body.append(root);
+          const item = { text, root, input, error, count, saved: text.value };
+          input.addEventListener('input', () => {
+            setError(item);
+            say(refresh() ? '保存していない変更があります。' : '');
+          });
+          return item;
+        });
+      }
+
+      function setError(item, message = '') {
+        item.error.textContent = message;
+        item.error.hidden = !message;
+        if (message) item.input.setAttribute('aria-invalid', 'true');
+        else item.input.removeAttribute('aria-invalid');
+      }
+
+      async function open(next) {
+        slug = next;
+        select.value = slug;
+        history.replaceState(null, '', '/edit/' + articleApi());
+        const res = await api(articleApi());
+        if (!res.ok) return say('記事を読み込めませんでした。');
+        show(await res.json());
+        const kept = JSON.parse(sessionStorage.getItem(draftKey()) ?? 'null');
+        say('');
+        if (kept?.hash === hash) {
+          for (const i of items) if (i.text.id in kept.values) i.input.value = kept.values[i.text.id];
+          say('保存していない変更があります。');
+        } else if (kept) {
+          // 記事が別の場所で変わった時は、書きかけを当てはめず、コピーできるように出す
+          const lost = document.createElement('div');
+          lost.className = 'edit-item';
+          const note = Object.assign(document.createElement('p'), { textContent: '記事が別の場所で変更されたため、書きかけの文は反映していません。必要な所を下の欄へ写してください。' });
+          const text = Object.assign(document.createElement('textarea'), { className: 'br-input', readOnly: true, value: Object.values(kept.values).join('\n\n') });
+          text.setAttribute('aria-label', '書きかけの文');
+          lost.append(note, text);
+          body.prepend(lost);
+        }
+        refresh();
+      }
+
+      async function save() {
+        const values = changes();
+        if (!Object.keys(values).length) return true;
+        say('保存しています…');
+        try {
+          const res = await api(articleApi(), {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ hash, values }),
+          });
+          const data = await res.json();
+          if (res.status === 422) {
+            const failed = data.errors.map((e) => [items.find((i) => i.text.id === e.id), e.message]);
+            for (const [item, message] of failed) if (item) setError(item, message);
+            failed[0]?.[0]?.input.focus();
+            say('保存できませんでした。赤い所を直してください。');
+            return false;
+          }
+          if (!res.ok) {
+            say(`保存できませんでした。${data.message ?? ''}${res.status === 409 ? '画面を読み込み直してください。書きかけの文は残ります。' : ''}`);
+            return false;
+          }
+          hash = data.hash;
+          // 見出しや段落の数が変わった時だけ、欄を並べ直す。保存中に打った文字は消さない
+          if (data.texts.length === items.length) {
+            items.forEach((i, n) => {
+              const sent = values[i.text.id];
+              if (sent !== undefined && i.input.value === sent) i.input.value = data.texts[n].value;
+              i.saved = data.texts[n].value;
+              i.text = data.texts[n];
+            });
+          } else {
+            const y = scrollY;
+            show(data);
+            scrollTo(0, y);
+          }
+          say(refresh() ? '保存していない変更があります。' : '保存しました。');
+          return true;
+        } catch {
+          say('保存できませんでした。プレビューが動いているか確かめてください。');
+          return false;
+        }
+      }
+      const saveOnce = () => (saving ??= save().finally(() => (saving = null)));
+
+      saveButton.addEventListener('click', saveOnce);
+      viewButton.addEventListener('click', async () => {
+        if (await saveOnce()) location.href = `/articles/${slug}/`;
+      });
+      select.addEventListener('change', () => open(select.value));
+      addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveOnce();
+        }
+      });
+
+      const articles = await (await api()).json();
+      select.append(...articles.map((a) => new Option(a.title, a.slug)));
+      const wanted = new URLSearchParams(location.search).get('article');
+      const first = articles.find((a) => a.slug === wanted) ?? articles[0];
+      if (first) await open(first.slug);
+      else say('記事がありません。');
+    </script>
+  </body>
+</html>

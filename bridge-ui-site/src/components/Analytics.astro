@@ -1,0 +1,26 @@
+---
+import { gtmId } from '../lib/site';
+
+/** アクセス解析。Google タグマネージャーを読み込み、その中の設定で GA4 が動く。
+ *  公開ビルドを、公開先の URL で開いた時だけ動く。広告のための Cookie とデータ利用は、ここで止める。
+ *  計測の内容を変えたら（タグマネージャーでタグを足した時も）、privacy.astro も直す */
+const enabled = gtmId !== '' && import.meta.env.PROD && import.meta.env.PUBLIC_PREVIEW !== '1';
+const host = Astro.site!.hostname;
+---
+
+{
+  enabled && (
+    <script is:inline define:vars={{ id: gtmId, host }}>
+      if (location.hostname === host) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+        window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtm.js?id=' + id;
+        document.head.append(tag);
+      }
+    </script>
+  )
+}

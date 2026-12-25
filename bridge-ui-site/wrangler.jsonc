@@ -1,5 +1,6 @@
-// Cloudflare Workers の設定。静的ファイルの配信だけなので、無料プランでも回数の上限にかからない。
-// まだ公開していない。公開するときに routes のコメントを外す。
+// Cloudflare Workers の設定（bridgeui.sorano-design.com）。
+// main ブランチに push すると、Cloudflare が npm run build → npx wrangler deploy を実行して公開する。
+// 静的ファイルの配信だけなので、無料プランでも回数の上限にかからない。
 {
   "name": "bridge-ui-site",
   "compatibility_date": "2026-11-01",
@@ -8,6 +9,7 @@
     "not_found_handling": "404-page",
     "html_handling": "force-trailing-slash",
   },
-  // "routes": [{ "pattern": "bridgeui.sorano-design.com", "custom_domain": true }],
+  "routes": [{ "pattern": "bridgeui.sorano-design.com", "custom_domain": true }],
+  // workers.dev の URL では公開しない（bridgeui.sorano-design.com だけにする）
   "workers_dev": false,
 }
