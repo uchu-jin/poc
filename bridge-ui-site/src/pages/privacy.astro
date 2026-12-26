@@ -2,47 +2,26 @@
 import OutLink from '../components/OutLink.astro';
 import Base from '../layouts/Base.astro';
 import { gtmId } from '../lib/site';
-// 計測を始めると（site.ts の gtmId）、説明も一緒に切り替わる
+// GA4 を使っている間は、使っていることと Cookie の説明を消さない（Google アナリティクスの利用規約）
 ---
 
 <Base title="プライバシーポリシー" description="このサイトでの情報の扱いについて説明しています。">
   <div class="prose" style="max-width: 44rem">
     <h1 class="page-title">プライバシーポリシー</h1>
+    <h2>アクセス解析</h2>
     {
       gtmId ? (
         <>
-          <h2>アクセス解析</h2>
-          <p>どの記事が読まれているかを知り、サイトを良くするために、Google LLCの「Google アナリティクス」と「Google タグマネージャー」を使っています。</p>
-          <p>ページを開くと、次の情報がGoogleに送られます。名前やメールアドレスは送りません。</p>
-          <ul>
-            <li>見たページのURLと題、見た日時、直前に見ていたページのURL</li>
-            <li>ページの中での操作（スクロール、外部サイトへのリンクを押したこと、サイト内で検索した言葉など）</li>
-            <li>端末やブラウザの種類、画面の大きさ、言語、おおよその地域</li>
-            <li>同じブラウザからの訪問かを見分けるための番号</li>
-          </ul>
-          <p>番号は、Cookieとしてお使いのブラウザに保存されます。ブラウザの設定でCookieを止めても、記事は読めます。計測そのものを止めたい時は、Googleの「オプトアウト アドオン」を使えます。</p>
+          <p>どの記事が読まれているかを知るために、「Google アナリティクス」とCloudflareの「Web Analytics」を使っています。見たページ、ページの中での操作、端末の種類、おおよその地域などの情報が、GoogleとCloudflareに送られます。名前やメールアドレスは送りません。</p>
+          <p>Google アナリティクスは、同じブラウザからの訪問かを見分けるためにCookieを使います。ブラウザの設定でCookieを止めても、記事は読めます。</p>
           <ul>
             <li><OutLink href="https://policies.google.com/technologies/partner-sites?hl=ja" title="Googleによる情報の使い方" /></li>
-            <li><OutLink href="https://tools.google.com/dlpage/gaoptout?hl=ja" title="オプトアウト アドオン" /></li>
           </ul>
-          <h2>広告</h2>
-          <p>広告は使っていません。使い始めるときは、先にこのページを更新します。</p>
         </>
       ) : (
-        <>
-          <h2>ブラウザに保存する情報</h2>
-          <p>このサイトは、お使いのブラウザに情報を保存しません。</p>
-          <h2>アクセス解析と広告</h2>
-          <p>Googleのアクセス解析と広告は使っていません。使い始めるときは、先にこのページを更新します。</p>
-        </>
+        <p>どの記事が読まれているかを知るために、Cloudflareの「Web Analytics」を使っています。見たページ、端末の種類、国などの情報がCloudflareに送られます。Cookieは使いません。</p>
       )
     }
-    <h2>サイトの配信</h2>
-    <p>サイトの配信にはCloudflareを使います。配信と安全のために、IPアドレスなどの通信の情報がCloudflareで処理されます。</p>
-    <p>ページの見られた回数と表示の速さを知るために、Cloudflareの「Web Analytics」も使っています。見たページと直前に見ていたページのURL、国、端末とブラウザの種類、表示にかかった時間がCloudflareに送られます。この計測では、Cookieを使いません。</p>
-    <ul>
-      <li><OutLink href="https://developers.cloudflare.com/web-analytics/about/" title="Cloudflare Web Analyticsの説明（英語）" /></li>
-    </ul>
     <h2>お問い合わせ</h2>
     <p>お問い合わせにはGoogleフォームを使います。送られた内容は、返信と対応のためだけに使います。</p>
     <h2>外部サイト</h2>
