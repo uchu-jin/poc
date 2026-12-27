@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { categoryIds, tagIds } from './lib/categories';
 import { needIds } from './lib/needs';
 import { isPreview } from './lib/site';
 
@@ -17,8 +18,10 @@ const articles = defineCollection({
     title: z.string().max(60),
     /** 冒頭の文。気になった点から始め、「〜の画面を見て考えました」のように書く。「〜の記事です」とは書かない（取材記事に見えるため）。meta description にも使う */
     description: z.string().min(30).max(140),
-    /** 主なテーマ。絞り込みに使うので、なるべく1つにする */
-    themes: z.array(z.enum(['ai', 'ui', 'ux', 'ia'])).min(1),
+    /** 情報設計の種類。1つだけ。一覧は src/lib/categories.ts */
+    category: z.enum(categoryIds),
+    /** 画面の工夫。本文でくわしく書いたものだけを、3つまで */
+    tags: z.array(z.enum(tagIds)).min(1).max(3),
     service: reference('services'),
     publishedAt: z.coerce.date(),
     /** 事実と出典を最後に確かめた日 */

@@ -45,6 +45,12 @@ main { display: block; padding-block: var(--br-near-group) var(--br-near-context
 .page-head, .article-head { display: grid; gap: var(--br-near-attribute); margin-bottom: var(--br-near-group); }
 .lede { max-width: 40em; color: var(--br-color-ink-soft); }
 
+/* ---- 情報設計から探す ---- */
+.cats ul { display: grid; padding: 0; list-style: none; border-top: var(--br-shape-line-width) solid var(--br-color-line); }
+.cats li { padding-block: var(--br-near-attribute); border-bottom: var(--br-shape-line-width) solid var(--br-color-line); }
+.cats .br-link { font: var(--br-type-name); }
+@media (min-width: 48rem) { .cats ul { grid-template-columns: 1fr 1fr; column-gap: var(--br-near-group); } }
+
 /* ---- 課題から探す ---- */
 @media (min-width: 64rem) { .needs-columns { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--br-near-group); } }
 .needs-lead { margin-bottom: var(--br-near-thing); }
@@ -72,8 +78,9 @@ main { display: block; padding-block: var(--br-near-group) var(--br-near-context
 /* ---- 検索・絞り込み ---- */
 .filters { display: grid; gap: var(--br-near-thing); margin-bottom: var(--br-near-group); }
 .choices { display: grid; gap: var(--br-near-thing); }
-.choices .br-choice-list { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), max-content)); }
-@media (min-width: 64rem) { .filters .choices { grid-template-columns: auto auto auto; justify-content: space-between; } .filters .br-choice-list { display: flex; } }
+/* 選択肢の言葉を、途中で折り返さない */
+.filters .br-choice-list { display: flex; flex-wrap: wrap; }
+.filters .br-choice-option { flex: none; white-space: nowrap; }
 [data-count] { margin-bottom: var(--br-near-attribute); }
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--br-near-attribute); margin-top: var(--br-near-group); }
 

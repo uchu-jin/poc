@@ -18,11 +18,12 @@ export async function getService(article: Article): Promise<Service> {
   return service;
 }
 
-/** 同じサービス、同じテーマの順に近い記事を選ぶ */
+/** 同じサービス、同じカテゴリ、同じ工夫の順に近い記事を選ぶ */
 export function relatedTo(article: Article, all: Article[], count = 3): Article[] {
   const near = (other: Article) =>
     (other.data.service.id === article.data.service.id ? 10 : 0) +
-    other.data.themes.filter((t) => article.data.themes.includes(t)).length;
+    (other.data.category === article.data.category ? 5 : 0) +
+    other.data.tags.filter((t) => article.data.tags.includes(t)).length;
   return all
     .filter((other) => other.id !== article.id && near(other) > 0)
     .sort((a, b) => near(b) - near(a))

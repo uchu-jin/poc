@@ -2,6 +2,7 @@
 import { getImage, Image } from 'astro:assets';
 import { render } from 'astro:content';
 import ArticleItem from '../../components/ArticleItem.astro';
+import Categories from '../../components/Categories.astro';
 import Flow from '../../components/Flow.astro';
 import Official from '../../components/Official.astro';
 import OutLink from '../../components/OutLink.astro';
@@ -10,21 +11,25 @@ import Field from '../../components/br/Field.astro';
 import Wire from '../../components/Wire.astro';
 import Base from '../../layouts/Base.astro';
 import { getArticles, getService, isDraft, relatedTo, type Article } from '../../lib/content';
-import { formatDate, hypothesisLabel, site, themeLabel } from '../../lib/site';
+import { categoryLabel, showTags, tagLabel, usedTags } from '../../lib/categories';
+import { formatDate, hypothesisLabel, site } from '../../lib/site';
 import { changeLabel, missingHeadings } from '../../lib/structure';
 
 export async function getStaticPaths() {
   const all = await getArticles();
   return all.map((article) => ({
     params: { slug: article.id },
-    props: { article, related: relatedTo(article, all) },
+    props: { article, all, related: relatedTo(article, all), linked: usedTags(all).map((t) => t.id) },
   }));
 }
 interface Props {
   article: Article;
+  all: Article[];
   related: Article[];
+  /** 一覧で絞り込めるタグ */
+  linked: string[];
 }
-const { article, related } = Astro.props;
+const { article, all, related, linked } = Astro.props;
 const { data } = article;
 const service = await getService(article);
 const { Content, headings } = await render(article);
@@ -75,7 +80,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
         <h1>{titleParts.map((part) => (/^「[^」]{1,10}」$/.test(part) ? <span class="keep">{part}</span> : part))}</h1>
         <p class="lede">{data.description}</p>
         <p class="target">対象のページ：<OutLink href={data.subject.target.url} title={data.subject.target.title} /></p>
-        <p class="br-hint">{data.themes.map(themeLabel).join('・')}｜{service.data.name}｜<time datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt)}</time></p>
+        <p class="br-hint"><a class="br-link" href={`/articles/?category=${data.category}`}>{categoryLabel(data.category)}</a>｜{service.data.name}｜<time datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt)}</time></p>
       </div>
       {
         data.thumbnail && (
@@ -118,6 +123,16 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
           data.lessons.length > 0 && <p><a class="br-link" href="/#needs">ほかの記事の考え方を、課題から探す</a></p>
         }
 
+        {
+          showTags && (
+            <p>
+              画面の工夫：{data.tags.map((id, i) => (
+                <>{i > 0 && '、'}{linked.includes(id) ? <a class="br-link" href={`/articles/?tag=${id}`}>{tagLabel(id)}</a> : tagLabel(id)}</>
+              ))}
+            </p>
+          )
+        }
+
         <h2 id="subject">調べた範囲</h2>
         <dl class="stack">
           <Field label="対象の画面・操作">{data.subject.screen}</Field>
@@ -147,4 +162,6 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
       </section>
     )
   }
+
+  <Categories articles={all} />
 </Base>

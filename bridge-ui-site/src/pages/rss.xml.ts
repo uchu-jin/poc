@@ -1,7 +1,8 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { getArticles, isDraft } from '../lib/content';
-import { site, themeLabel } from '../lib/site';
+import { categoryLabel, showTags, tagLabel } from '../lib/categories';
+import { site } from '../lib/site';
 
 /** このサイトの記事を購読するための RSS。購読先に届くと取り消せないので、確認用のビルドでも下書きは入れない */
 export async function GET(context: APIContext) {
@@ -16,7 +17,7 @@ export async function GET(context: APIContext) {
       description: data.description,
       link: `/articles/${id}/`,
       pubDate: data.publishedAt,
-      categories: data.themes.map(themeLabel),
+      categories: [categoryLabel(data.category), ...(showTags ? data.tags.map(tagLabel) : [])],
     })),
   });
 }

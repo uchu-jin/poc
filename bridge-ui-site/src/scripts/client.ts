@@ -7,7 +7,8 @@ const one = <T extends HTMLElement>(selector: string, root: ParentNode = documen
   root.querySelector<T>(selector);
 
 const toEntry = (el: HTMLElement): Entry => ({
-  themes: (el.dataset.themes ?? '').split(' ').filter(Boolean),
+  category: el.dataset.category ?? '',
+  tags: (el.dataset.tags ?? '').split(' ').filter(Boolean),
   text: el.dataset.text ?? '',
 });
 
@@ -31,7 +32,8 @@ if (list) {
   const params = () => new URLSearchParams(location.search);
   const filters = (p: URLSearchParams): Filters => ({
     q: input ? (p.get('q') ?? '') : '',
-    theme: p.get('theme') ?? '',
+    category: p.get('category') ?? '',
+    tag: p.get('tag') ?? '',
   });
 
   const paint = () => {
@@ -85,7 +87,7 @@ if (list) {
   turn(next, 1);
   one('[data-reset]', list)!.addEventListener('click', () => {
     if (input) input.value = '';
-    go({ q: '', theme: '' });
+    go({ q: '', category: '', tag: '' });
   });
   addEventListener('popstate', () => {
     if (input) input.value = params().get('q') ?? '';
