@@ -1,10 +1,12 @@
 export interface Entry {
-  themes: string[];
+  category: string;
+  tags: string[];
   text: string;
 }
 export interface Filters {
   q: string;
-  theme: string;
+  category: string;
+  tag: string;
 }
 
 /** 全角・半角、大文字・小文字の違いをなくす */
@@ -14,7 +16,8 @@ export function matches(entry: Entry, filters: Filters): boolean {
   const words = normalize(filters.q).split(/\s+/).filter(Boolean);
   const text = normalize(entry.text);
   return (
-    (!filters.theme || entry.themes.includes(filters.theme)) &&
+    (!filters.category || entry.category === filters.category) &&
+    (!filters.tag || entry.tags.includes(filters.tag)) &&
     words.every((word) => text.includes(word))
   );
 }

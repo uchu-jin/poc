@@ -18,15 +18,6 @@ export const site = {
 export const gtmId: string = 'GTM-MG52GFP7';
 if (gtmId && !/^GTM-[A-Z0-9]+$/.test(gtmId)) throw new Error(`タグマネージャーの ID の形が違います：${gtmId}`);
 
-export const themes = [
-  { id: 'ai', label: 'AI' },
-  { id: 'ui', label: 'UI' },
-  { id: 'ux', label: 'UX' },
-  { id: 'ia', label: '情報設計' },
-] as const;
-export type ThemeId = (typeof themes)[number]['id'];
-export const themeLabel = (id: string) => themes.find((t) => t.id === id)?.label ?? id;
-
 export const hypothesisLabel = (by: 'author' | 'official') => (by === 'official' ? '仮説（公式の説明をもとに要約）' : '仮説（筆者の考察）');
 
 /** 下書きの記事も出すか。公開ビルドでは必ず false */

@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { matches, paginate, type Entry, type Filters } from '../src/lib/filter';
+import { usedCategories, usedTags } from '../src/lib/categories';
 import { groupByNeed } from '../src/lib/needs';
 import { missingHeadings } from '../src/lib/structure';
 
-const entry: Entry = { themes: ['ui'], text: 'ＵＩの Button 設計' };
-const none: Filters = { q: '', theme: '' };
+const entry: Entry = { category: 'ec', tags: ['form'], text: 'ＵＩの Button 設計' };
+const none: Filters = { q: '', category: '', tag: '' };
 
 describe('matches', () => {
   it('全角・大文字の違いを無視し、すべての語を含むものだけを残す', () => {
     expect(matches(entry, { ...none, q: 'ui　button' })).toBe(true);
     expect(matches(entry, { ...none, q: 'ui 色' })).toBe(false);
   });
-  it('テーマで絞る', () => {
-    expect(matches(entry, { ...none, theme: 'ai' })).toBe(false);
+  it('カテゴリと、画面の工夫で絞る', () => {
+    expect(matches(entry, { ...none, category: 'ec', tag: 'form' })).toBe(true);
+    expect(matches(entry, { ...none, category: 'compare' })).toBe(false);
+    expect(matches(entry, { ...none, category: 'ec', tag: 'chat' })).toBe(false);
   });
 });
 
@@ -38,4 +41,13 @@ it('考え方を課題ごとに集め、まだない課題は出さない', () =
   expect(groups.map((g) => g.id)).toEqual(['choices', 'worry']);
   expect(groups[0].lessons.map((l) => [l.text, l.article.id])).toEqual([['2', 'a'], ['3', 'b']]);
   expect(groupByNeed([])).toEqual([]);
+});
+
+it('記事のあるカテゴリと、2本以上に付いた工夫だけを出す。これから増やす工夫は1本でも出す', () => {
+  const articles = [
+    { data: { category: 'apply' as const, tags: ['price' as const, 'form' as const] } },
+    { data: { category: 'ec' as const, tags: ['price' as const, 'chat' as const] } },
+  ];
+  expect(usedCategories(articles).map((c) => [c.id, c.count])).toEqual([['ec', 1], ['apply', 1]]);
+  expect(usedTags(articles).map((t) => t.id)).toEqual(['price', 'chat']);
 });

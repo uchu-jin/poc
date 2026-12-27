@@ -3,17 +3,19 @@ import ArticleItem from '../../components/ArticleItem.astro';
 import Choice from '../../components/br/Choice.astro';
 import Base from '../../layouts/Base.astro';
 import { getArticles } from '../../lib/content';
-import { themes } from '../../lib/site';
+import { showTags, usedCategories, usedTags } from '../../lib/categories';
 
 const PER_PAGE = 12;
 /** 記事がこの数になるまで、検索欄は出さない（見渡せるので） */
 const SEARCH_FROM = 10;
 const articles = await getArticles();
 const total = articles.length;
-// 選んでも0件になるテーマは出さない
-const used = themes.filter(({ id }) => articles.some((a) => a.data.themes.includes(id)));
+const all = { value: '', label: 'すべて' };
+const toOption = ({ id, label }: { id: string; label: string }) => ({ value: id, label });
+const kinds = usedCategories(articles);
+const ideas = showTags ? usedTags(articles) : [];
 const canSearch = total >= SEARCH_FROM;
-const canChoose = used.length > 1;
+const canChoose = kinds.length > 1 || ideas.length > 1;
 ---
 
 <Base title="記事一覧" description="身近なサービスの画面や体験を、課題と仮説から読み解いた記事の一覧です。">
@@ -36,7 +38,8 @@ const canChoose = used.length > 1;
       {
         canChoose && (
           <div class="choices">
-            <Choice label="テーマ" name="theme" pick="one" value="" options={[{ value: '', label: 'すべて' }, ...used.map(({ id, label }) => ({ value: id, label }))]} />
+            {kinds.length > 1 && <Choice label="情報設計" name="category" pick="one" value="" options={[all, ...kinds.map(toOption)]} />}
+            {ideas.length > 1 && <Choice label="画面の工夫" name="tag" pick="one" value="" options={[all, ...ideas.map(toOption)]} />}
           </div>
         )
       }

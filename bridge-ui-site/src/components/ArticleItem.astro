@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import { getService, type Article } from '../lib/content';
-import { formatDate, themeLabel } from '../lib/site';
+import { categoryLabel, showTags, tagLabel } from '../lib/categories';
+import { formatDate } from '../lib/site';
 import { changeLabel } from '../lib/structure';
 import Field from './br/Field.astro';
 import Thing from './br/Thing.astro';
@@ -15,11 +16,11 @@ const { article, hidden = false, headingLevel = 3 } = Astro.props;
 const { data } = article;
 const service = await getService(article);
 const { problem, hypothesis, change, takeaway, beforeKnown } = data.background;
-const words = [data.title, data.description, problem, hypothesis, change, takeaway, service.data.name, ...data.themes.map(themeLabel)];
+const words = [data.title, data.description, problem, hypothesis, change, takeaway, service.data.name, categoryLabel(data.category), ...data.tags.map(tagLabel)];
 ---
 
-<li class="item" data-themes={data.themes.join(' ')} data-text={words.join(' ')} hidden={hidden}>
-  <Thing kind={data.themes.map(themeLabel).join('・')} name={data.title} href={`/articles/${article.id}/`} headingLevel={headingLevel}>
+<li class="item" data-category={data.category} data-tags={data.tags.join(' ')} data-text={words.join(' ')} hidden={hidden}>
+  <Thing kind={categoryLabel(data.category)} name={data.title} href={`/articles/${article.id}/`} headingLevel={headingLevel}>
     {
       data.thumbnail && (
         <a slot="media" class="thumb" href={`/articles/${article.id}/`} tabindex="-1" aria-hidden="true">
@@ -32,6 +33,7 @@ const words = [data.title, data.description, problem, hypothesis, change, takeaw
       {!data.essay && <Field label="課題">{problem}</Field>}
       {!data.essay && <Field label={changeLabel(beforeKnown)}>{change}</Field>}
       <Field label="この記事で学べること">{takeaway}</Field>
+      {showTags && <Field label="画面の工夫">{data.tags.map(tagLabel).join('、')}</Field>}
     </dl>
     <p class="br-hint">{service.data.name}・<time datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt)}</time></p>
   </Thing>

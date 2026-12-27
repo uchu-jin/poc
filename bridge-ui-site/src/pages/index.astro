@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import heroImage from '../assets/hero.jpg';
 import ArticleItem from '../components/ArticleItem.astro';
+import Categories from '../components/Categories.astro';
 import Needs from '../components/Needs.astro';
 import Base from '../layouts/Base.astro';
 import { getArticles } from '../lib/content';
@@ -43,4 +44,6 @@ const latest = articles.slice(0, 6);
       )
     }
   </section>
+
+  <Categories articles={articles} />
 </Base>
