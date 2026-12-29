@@ -73,6 +73,7 @@ npm run typecheck
 - 「あとで読む」「既読」は作らない。下書きかどうかも記事の上には出さない（確認用の画面の下の案内だけ）
 - 背景は白。ダークモードは作らない（`<html data-theme="light">` で固定）。ブラウザには、GA4 の Cookie のほかは何も保存しない
 - アクセス解析は GA4。Google タグマネージャーの中で設定してあり、その ID は `src/lib/site.ts` の `gtmId`（空なら計測しない）。GA4 のタグをサイトに直接足さない（二重に数えるため）。公開ビルドを公開先の URL で開いた時だけ動く。`npm run dev`・確認用ビルドでは計測しない。公開サイトには、これとは別に Cloudflare の Web Analytics が Cloudflare 側の設定で自動で入る（コードには書いていない。Cookie は使わない）。計測する内容を変えたら、`src/pages/privacy.astro` も直す
+- Cloudflare の「AI Crawler and Agent access policies」（Security → Settings → Bot traffic）は、Search を Allow、Training を Disallow にする。**Training を Block にしない**。Google の検索ロボットは学習にも使われる扱いなので、一緒に止められて 403 になり、検索に載らなくなる（2026-12-25 に実際に 403 になり、12-28 に設定を直した）。設定は `sorano-design.com` 全体に効く。Search Console で 403 やサイトマップの「取得できませんでした」が続いたら、まずここを見る。`curl` で Googlebot を名乗っても再現しないので、「公開URLをテスト」で確かめる
 - 記事の右の目次は、大きい見出し（`##`）から自動で作る。幅が 64rem より狭い画面では、要約の下に押すと開く形で出す
 - 記事が少ない間は出さないもの：記事が0本のカテゴリ、タグ（画面の工夫。frontmatter には書いておき、`categories.ts` の `showTags` を true にすると出る。その時は、2本以上に付いたタグと、`growing` を付けたタグだけが出る）、検索欄（10本から）、メニューの「サービス別」（同じサービスの記事が2本から）。条件を満たすと自動で出る。サービス別のページも、記事が2本になるまでは検索に出さない（noindex。サイトマップからも自動で外れる）
 - 共有用の画像は、記事が見出し画像、それ以外のページが `public/og.png`（元は `src/assets/logo/og.svg`）

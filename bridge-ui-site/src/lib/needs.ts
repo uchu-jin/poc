@@ -3,6 +3,7 @@ export const needs = [
   { id: 'choices', label: '選択肢が多くて、選べない' },
   { id: 'start', label: '何から始めればいいか分からない' },
   { id: 'worry', label: '申し込みや料金が不安' },
+  { id: 'ai', label: 'AIに任せるのが不安' },
   { id: 'stuck', label: '途中で止まってしまう' },
 ] as const;
 export type NeedId = (typeof needs)[number]['id'];
