@@ -12,4 +12,6 @@
   "routes": [{ "pattern": "bridgeui.sorano-design.com", "custom_domain": true }],
   // workers.dev の URL では公開しない（bridgeui.sorano-design.com だけにする）
   "workers_dev": false,
+  // PR ごとのプレビュー（npx wrangler preview）に必要。URL を知っていれば誰でも開ける
+  "previews": {},
 }

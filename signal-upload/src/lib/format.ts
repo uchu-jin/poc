@@ -12,6 +12,12 @@ export function timeAgo(iso: string | null) {
   });
 }
 
+// 日付の書かれていない記事は、見つけた日時だとわかるように出す
+export function foundAgo(iso: string) {
+  const ago = timeAgo(iso);
+  return ago === 'たった今' ? `${ago}発見` : `${ago}に発見`;
+}
+
 export function hostname(url: string) {
   try {
     return new URL(url).hostname.replace(/^www\./, '');

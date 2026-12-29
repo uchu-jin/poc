@@ -65,6 +65,9 @@ function decodeHtmlEntities(xml: string) {
 const parseXml = (xml: string) =>
   new DOMParser().parseFromString(decodeHtmlEntities(xml), 'application/xml');
 
+// RSS のないサイトのページから Worker が作ったもの（worker/page.ts の GENERATOR）
+export const isPageFeed = (xml: string) => xml.includes('<generator>signal-page</generator>');
+
 export function feedTitle(xml: string) {
   const el = parseXml(xml).querySelector('channel > title, feed > title');
   return plainText(el?.textContent || '');
@@ -72,6 +75,7 @@ export function feedTitle(xml: string) {
 
 export function parseFeed(xml: string, source: Source): Article[] {
   const doc = parseXml(xml);
+  const isPage = isPageFeed(xml);
   const isAtom = !!doc.getElementsByTagName('feed')[0] && !doc.getElementsByTagName('rss')[0];
 
   return [...doc.getElementsByTagName(isAtom ? 'entry' : 'item')]
@@ -103,7 +107,8 @@ export function parseFeed(xml: string, source: Source): Article[] {
         .slice(0, SUMMARY_LENGTH);
 
       return {
-        id: (link || '').split(/[?#]/)[0] ?? '',
+        // ページから作ったものは ?id=1 のような URL で記事を分けていることがある
+        id: isPage ? link || '' : ((link || '').split(/[?#]/)[0] ?? ''),
         title: plainText(textOf(entry, 'title')),
         link: link || '',
         summary,

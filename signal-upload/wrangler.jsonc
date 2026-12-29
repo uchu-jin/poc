@@ -21,4 +21,7 @@
   "routes": [{ "pattern": "signal.sorano-design.com", "custom_domain": true }],
   // workers.dev の URL では公開しない（signal.sorano-design.com だけにする）
   "workers_dev": false,
+  // PR ごとのプレビュー（npx wrangler preview）に必要。URL を知っていれば誰でも開ける。
+  // 本番の同期データに触れないよう KV はつながないので、プレビューでは同期だけ動かない
+  "previews": {},
 }

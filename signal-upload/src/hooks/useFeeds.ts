@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { mergeArticles, parseFeed } from '../lib/parseFeed';
+import { forgetSources, stampFound } from '../lib/firstSeen';
+import { isPageFeed, mergeArticles, parseFeed } from '../lib/parseFeed';
 import type { Article, FetchStatus, Source } from '../types';
 
 const FEED_ENDPOINT = 'api/feed.php';
@@ -24,14 +25,17 @@ export function useFeeds(sources: Source[]) {
     setNow(Date.now());
     setArticles((prev) => prev.filter((a) => ids.has(a.sourceId)));
     setStatus(Object.fromEntries(sources.map((s) => [s.id, 'loading' as const])));
+    forgetSources(ids);
     const all: Article[] = [];
     await Promise.all(
       sources.map(async (source) => {
         try {
           const res = await fetch(feedRequestUrl(source));
           if (!res.ok) throw new Error(String(res.status));
-          const items = parseFeed(await res.text(), source);
+          const xml = await res.text();
           if (run !== runRef.current) return;
+          const parsed = parseFeed(xml, source);
+          const items = isPageFeed(xml) ? stampFound(source.id, parsed) : parsed;
           all.push(...items);
           // 届いた媒体から順に画面に出す
           setArticles((prev) => mergeArticles(prev, items));
