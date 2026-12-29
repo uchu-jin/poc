@@ -47,6 +47,7 @@ npm run dev:worker   # ビルドして wrangler dev で Worker ごと動かす�
 
 `main` ブランチに push すると、Cloudflare（Workers & Pages の `signal`、ルートディレクトリ `signal-upload`）が `npm run build` → `npx wrangler deploy` を実行して公開する。独自ドメイン `signal.sorano-design.com` は `wrangler.jsonc` の `routes` で設定している。
 
+- PR を出すと、`npx wrangler preview` がその PR 用のプレビューを公開する（`wrangler.jsonc` の `previews`。URL を知っていれば誰でも開ける）。本番の KV はつながないので、プレビューでは同期だけ動かない
 - 同期の保存先の KV は Cloudflare ダッシュボードで作り、その ID を `wrangler.jsonc` の `kv_namespaces` に書く
 - 無料プランの上限：`/api/` への処理は1日10万リクエスト、KV の書き込みは1日1,000回。画面の配信は無制限
 
