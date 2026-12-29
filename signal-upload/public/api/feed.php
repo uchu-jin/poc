@@ -2,9 +2,11 @@
 // RSSを代わりに取ってくる中継(ブラウザからは海外サイトのRSSを直接読めないため)
 // ?id=  feeds.json に登録した媒体
 // ?url= 利用者が追加したサイト。サイトのURLなら、ページ内に書かれた RSS の場所を探して取ってくる
+//       RSS がなければ、ページの記事リンクから RSS を作って返す(_page.php)
 // 結果は10分間ファイルに保存して使い回す
 
 require __DIR__ . '/_lib.php';
+require __DIR__ . '/_page.php';
 
 const TTL = 600;
 
@@ -40,9 +42,9 @@ function discover_feed($html, $base)
         if (
             preg_match('/\brel=["\']?alternate\b/i', $tag) &&
             preg_match('/\btype=["\']?application\/(rss|atom)\+xml/i', $tag) &&
-            preg_match('/\bhref=["\']([^"\']+)["\']/i', $tag, $href)
+            preg_match('/\bhref=(?:"([^"]+)"|\'([^\']+)\'|([^\s"\'>]+))/i', $tag, $href)
         ) {
-            return resolve_url(html_entity_decode($href[1], ENT_QUOTES), $base);
+            return resolve_url(html_entity_decode(end($href), ENT_QUOTES), $base);
         }
     }
     return null;
@@ -59,14 +61,15 @@ function fetch_feed_or_site($url)
         return [$body, $finalUrl, null];
     }
     $feedUrl = discover_feed($body, $finalUrl);
-    if (!$feedUrl) {
-        return [null, null, 'no feed'];
+    if ($feedUrl) {
+        list($feed, $feedUrl, $error) = fetch_public($feedUrl);
+        if (!$error && is_feed($feed)) {
+            return [$feed, $feedUrl, null];
+        }
     }
-    list($body, $feedUrl, $error) = fetch_public($feedUrl);
-    if ($error) {
-        return [null, null, $error];
-    }
-    return is_feed($body) ? [$body, $feedUrl, null] : [null, null, 'no feed'];
+    // RSS がないか、書かれていても取れなければ、ページの記事リンクから作る
+    $xml = page_to_feed($body, $finalUrl);
+    return $xml ? [$xml, $finalUrl, null] : [null, null, 'no feed'];
 }
 
 function fetch_registered($url)

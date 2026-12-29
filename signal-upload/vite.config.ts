@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { pageToFeed } from './worker/page';
 
 const USER_AGENT = 'Mozilla/5.0 (NewsCurator)';
 
@@ -146,9 +147,13 @@ function feedProxy(): Plugin {
           let page = await get(target ?? registered!);
           if (target && !isFeed(page.body)) {
             const feedUrl = discoverFeed(page.body, page.url);
-            if (!feedUrl) throw new Error('no feed');
-            page = await get(feedUrl);
-            if (!isFeed(page.body)) throw new Error('no feed');
+            const feed = feedUrl ? await get(feedUrl).catch(() => null) : null;
+            if (feed && isFeed(feed.body)) page = feed;
+            else {
+              const xml = pageToFeed(page.body, page.url);
+              if (!xml) throw new Error('no feed');
+              page = { ...page, body: xml };
+            }
           }
           res.setHeader('Content-Type', 'application/xml; charset=utf-8');
           res.setHeader('X-Feed-Url', page.url);

@@ -5,7 +5,7 @@ import type { SourcesApi } from '../hooks/useSources';
 import type { StudiosApi } from '../hooks/useStudios';
 import type { SyncApi } from '../hooks/useSync';
 import { guessSiteName, parseOgp } from '../lib/ogp';
-import { feedTitle, parseFeed } from '../lib/parseFeed';
+import { feedTitle, isPageFeed, parseFeed } from '../lib/parseFeed';
 import { SyncPanel } from './SyncPanel';
 import {
   ARTICLE_CATEGORIES,
@@ -292,16 +292,18 @@ function AddSiteForm({ api, studiosApi }: { api: SourcesApi; studiosApi: Studios
       return res.status === 422
         ? {
             kind: 'error',
-            text: 'このページに RSS が見つかりませんでした。RSS の URL を直接入れてみてください。',
+            text: 'このページから記事を読み取れませんでした。ニュースやブログの一覧ページの URL を入れてみてください。',
           }
         : FETCH_FAILED;
     }
     const xml = await res.text();
-    const feedUrl = res.headers.get('X-Feed-Url') || target;
+    const isPage = isPageFeed(xml);
+    // /news → /news/2026 のように転送されるページは、来年も読めるように入力された URL を残す
+    const feedUrl = (!isPage && res.headers.get('X-Feed-Url')) || target;
     const sameFeed = findByUrl(api.sources, feedUrl);
     if (sameFeed) return { kind: 'error', text: `「${sameFeed.name}」として登録済みです。` };
 
-    const title = feedTitle(xml);
+    const title = isPage ? guessSiteName({ title: feedTitle(xml) }, feedUrl) : feedTitle(xml);
     const draft: Source = {
       id: newSourceId(),
       name: name.trim() || title || new URL(target).hostname,
@@ -315,9 +317,16 @@ function AddSiteForm({ api, studiosApi }: { api: SourcesApi; studiosApi: Studios
     const detected = detectLang(`${title} ${articles.map((a) => a.title).join(' ')}`);
     const source = { ...draft, lang: lang === 'auto' ? detected : lang };
     api.add(source);
+    const added = `「${source.name}」を${categoryLabel(category)}に追加しました(記事 ${articles.length} 件)。`;
+    if (!isPage) return { kind: 'ok', text: added };
+    const undated = articles.filter((a) => !a.date).length;
     return {
       kind: 'ok',
-      text: `「${source.name}」を${categoryLabel(category)}に追加しました(記事 ${articles.length} 件)。`,
+      text:
+        `${added}RSS がないため、ページの記事リンクを読み取っています。` +
+        (undated > 0
+          ? `日付のない ${undated} 件は一覧の最後に並び、これから増えた記事は見つけた日時で上に並びます。`
+          : ''),
     };
   }
 
@@ -410,6 +419,12 @@ function AddSiteForm({ api, studiosApi }: { api: SourcesApi; studiosApi: Studios
           <option value="ja">国内</option>
         </select>
       </label>
+      {!isStudio && (
+        <p className="muted small field-wide">
+          RSS のないサイトは、ニュースやブログの一覧ページの URL
+          を入れると、ページの記事リンクを読み取って集めます。
+        </p>
+      )}
       {isStudio && (
         <p className="muted small field-wide">
           デザイン会社は記事を集めず、「デザイン会社」タブにサイトの紹介カードとして並びます。

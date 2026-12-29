@@ -25,6 +25,8 @@ export type Article = {
   summary: string;
   image: string;
   date: string | null;
+  // date は記事の日付ではなく、このブラウザで初めて見つけた日時
+  found?: boolean;
   source: string;
   sourceId: string;
   category: ArticleCategory;

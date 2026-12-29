@@ -74,7 +74,7 @@ const compact = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 export function guessSiteName(ogp: Ogp, url: string) {
   if (ogp.siteName) return ogp.siteName;
   const parts = (ogp.title || '')
-    .split(/\s[|｜–—:\-/]\s|\s?[|｜]\s?|:\s/)
+    .split(/\s[|｜–—:\-/\\]\s|\s?[|｜]\s?|:\s/)
     .map((p) => p.trim())
     .filter(Boolean);
   let host = '';

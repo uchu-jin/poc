@@ -18,6 +18,7 @@ import {
   isValidCode,
   newCode,
 } from './lib';
+import { pageToFeed } from './page';
 
 interface Env {
   ASSETS: Fetcher;
@@ -159,10 +160,14 @@ async function fetchFeedOrSite(target: string): Promise<Fetched | string> {
   if (isFeed(latin1(page.bytes))) return page;
   const html = decode(page.bytes, detectCharset(page.contentType, latin1(page.bytes)));
   const feedUrl = discoverFeed(html, page.url);
-  if (!feedUrl) return 'no feed';
-  const feed = await fetchPublic(feedUrl);
-  if (typeof feed === 'string') return feed;
-  return isFeed(latin1(feed.bytes)) ? feed : 'no feed';
+  if (feedUrl) {
+    const feed = await fetchPublic(feedUrl).catch(() => 'fetch failed');
+    if (typeof feed !== 'string' && isFeed(latin1(feed.bytes))) return feed;
+  }
+  // RSS がないか、書かれていても取れなければ、ページの記事リンクから作る
+  const xml = pageToFeed(html, page.url);
+  if (!xml) return 'no feed';
+  return { bytes: new TextEncoder().encode(xml), url: page.url, contentType: null };
 }
 
 async function handleFeed(url: URL, ctx: ExecutionContext) {

@@ -1,5 +1,5 @@
 import { categoryLabel } from '../data/sources';
-import { timeAgo } from '../lib/format';
+import { foundAgo, timeAgo } from '../lib/format';
 import type { Article } from '../types';
 
 export function SaveButton({ saved, onToggle }: { saved: boolean; onToggle: () => void }) {
@@ -54,8 +54,14 @@ export function Meta({ article }: { article: Article }) {
         {article.source}
       </span>
       {article.lang === 'ja' && <span className="jp-mark">国内</span>}
-      <span className="dot">·</span>
-      <time dateTime={article.date || undefined}>{timeAgo(article.date)}</time>
+      {article.date && (
+        <>
+          <span className="dot">·</span>
+          <time dateTime={article.date}>
+            {article.found ? foundAgo(article.date) : timeAgo(article.date)}
+          </time>
+        </>
+      )}
     </div>
   );
 }
