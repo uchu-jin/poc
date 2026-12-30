@@ -1,0 +1,159 @@
+---
+import OutLink from '../components/OutLink.astro';
+import Base from '../layouts/Base.astro';
+// 決まりの正本は docs/persona-guideline.md。片方を変えたら、もう片方も直す
+
+const work = [
+  { step: '決めたいことを選ぶ', by: '筆者', text: '画面を使い終わった時にその人が何を決めていたいかを1文で書きます。' },
+  { step: '統計から数字を選ぶ', by: '筆者とAI', text: '原典を開き、いつの、だれを対象にした数字かを確かめます。' },
+  { step: '想定されるペルソナを作る', by: 'AI', text: '6つの項目を埋め、項目ごとに「数字あり」か「推測」を付けます。' },
+  { step: '目的までの道のりと、思い込みを挙げる', by: 'AI', text: '気づく、調べる、使う、決める、その後の順にすることと「こうなるはず」と思うことを並べます。' },
+  { step: '画面と並べて、ずれを探す', by: 'AI', text: '筆者が画面を見て書いたメモと比べます。' },
+  { step: '画面を開き直して確かめる', by: '筆者', text: '合っていないものを外し、記事に書くものを選びます。' },
+];
+
+const criteria = [
+  { name: '人は、「決めたいこと」で分ける', text: '年齢や性別では分けません。同じ年代でも決めたいことが違えば、画面に期待することも違うからです。' },
+  { name: '思い込みは、これまでの経験から考える', text: 'ほかのサービスでの慣れや、店や病院でのやりとりから、「ここでもこうなるはず」と思いそうなことを挙げます。' },
+  { name: '数字は、国の統計から選ぶ', text: '健康、時間やお金の使い方、スマホやAIの利用など、記事の話題に合うものを使います。民間の調査は筆者が読んで参考にすることがありますが、AIに入れてよいとは限らないので、本文やデータは入れません。' },
+  { name: '比べる相手は、筆者が見た画面', text: 'AIに画面を想像させません。見ていない画面は公式の説明で分かることだけを使います。' },
+];
+
+const items = [
+  { name: '属性', ask: '年代や暮らし方。仕事のサービスなら職種、会社の規模、経験年数' },
+  { name: '目的', ask: '何を決めたいか。仕事なら、社内で何を説明したいか' },
+  { name: '場面', ask: '困るのはどんな瞬間か' },
+  { name: '判断の基準', ask: '根拠、料金、手間、安心のうち、どれを重く見るか' },
+  { name: '不安と口癖', ask: '迷っている時に心の中で言いそうな言葉' },
+  { name: '使う時の状況', ask: 'スキマ時間か、じっくりか。どこから来たか' },
+];
+
+const person = [
+  { name: '属性', text: '40代の会社員。腰の痛みが続いている', basis: '数字あり', note: '40〜49歳で、体に気になる症状がある人は約5人に1人（1,000人あたり198.5人）。症状は全年齢の男女とも腰痛が最も多い' },
+  { name: '目的', text: '病院に行くか、様子を見るかを今日決めたい', basis: '推測' },
+  { name: '場面', text: '仕事が終わった夜、また痛みが気になった時', basis: '推測' },
+  { name: '判断の基準', text: '料金よりも「そう言える理由」が分かること', basis: '推測' },
+  { name: '不安と口癖', text: '「これくらいで病院に行っていいのかな」', basis: '推測', note: '近い数字として、症状があって病院に来た人の約4人に1人（24.5%）は、受診までに1か月以上かかっていた。ただし、迷っていたからとは限らない' },
+  { name: '使う時の状況', text: '寝る前にスマホで数分。AIとの会話にはまだ慣れていない', basis: '推測', note: '近い数字として、生成AIを使ったことがある人は58.8%。約4割はまだ使ったことがない' },
+];
+const sources = [
+  { title: '2025（令和7）年 国民生活基礎調査の概況（厚生労働省）を加工して作成', url: 'https://www.mhlw.go.jp/toukei/saikin/hw/k-tyosa/k-tyosa25/index.html' },
+  { title: '令和5（2023）年 受療行動調査（確定数）の概況（厚生労働省）を加工して作成', url: 'https://www.mhlw.go.jp/toukei/saikin/hw/jyuryo/23/kakutei.html' },
+  { title: '令和8年版 情報通信白書（総務省）を加工して作成', url: 'https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r08/html/nd111110.html' },
+];
+
+const results = [
+  { name: '合っている', text: '思っていた通りに進める。または違っていても画面がその場で説明している' },
+  { name: 'ずれている', text: '思っていたことと画面が違い、その説明も見当たらない' },
+  { name: '画面では分からない', text: '見た範囲では決められない。本当の利用者に聞く必要がある' },
+];
+
+const compared = [
+  { think: '症状を入れれば、病名が分かる', screen: '病名は言い切らず、次にすることをすすめる。理由の説明はない', result: 'ずれている', why: '答えが出なかったと感じて、やめるかもしれない' },
+  { think: '病院と同じように順番に質問される', screen: '「いつからですか」のように1つずつ聞かれる', result: '合っている', why: '迷わずに答えられそう' },
+  { think: '話したことは画面を閉じたら消える', screen: '残るかどうかは見た画面には書かれていない', result: '画面では分からない', why: '開き直した時の画面も見ないと、決められない' },
+];
+---
+
+<Base title="メンタルモデルの作り方と基準" description="BridgeUIでは、想定される利用者（AIペルソナ）とその人の思い込み（メンタルモデル）をAIで作り、画面とのずれを調べています。作り方と基準、AIで作るメリットとデメリットを説明します。">
+  <div class="prose" style="max-width: 44rem">
+    <h1 class="page-title">メンタルモデルの作り方と基準</h1>
+    <p>BridgeUIの記事に出てくる「想定ペルソナ」と「メンタルモデル」は、AIで作っています。実在の人ではありません。何をもとに作り、画面とどう比べているのかをまとめました。</p>
+
+    <h2>メンタルモデルとAIペルソナ</h2>
+    <div class="cited">
+      <p>メンタルモデルは、使う人の頭の中にある、「このサービスは、こういう仕組みのはず」という思い込みのことです。人はこの思い込みをもとに、次に起きることを予想し、操作を決めます。ほかのサイトでの経験からも作られるので、人によって違います。</p>
+      <div class="claim-source"><span>引用元：</span><ul class="claim-source-list"><li><OutLink href="https://www.nngroup.com/articles/mental-models/" title="Mental Models and User Experience Design（Nielsen Norman Group、英語）" /></li></ul></div>
+    </div>
+    <p>人によって違うので、先に「だれの思い込みか」を決めます。そのためにAIで考える想定の利用者を、「AIペルソナ」と呼んでいます。</p>
+    <p>どちらも利用者に聞いた結果ではなく、仮説です。</p>
+
+    <h2>AIペルソナとメンタルモデルを作る順番</h2>
+    <ol class="flow">
+      {work.map(({ step, by, text }) => <li><strong>{step}（{by}）</strong><span>{text}</span></li>)}
+    </ol>
+
+    <h2>AIペルソナを作る時の4つの基準</h2>
+    <ol class="flow">
+      {criteria.map(({ name, text }) => <li><strong>{name}</strong><span>{text}</span></li>)}
+    </ol>
+
+    <h2>AIペルソナの作り方</h2>
+    <p>次の6つの項目を埋めます。</p>
+    <table class="br-table">
+      <thead><tr><th scope="col">項目</th><th scope="col">決めること</th></tr></thead>
+      <tbody>{items.map(({ name, ask }) => <tr><th scope="row">{name}</th><td>{ask}</td></tr>)}</tbody>
+    </table>
+    <h3>例：腰の痛みが続く、40代の会社員</h3>
+    <p>架空の「体調を相談できるアプリ」を使う人を作ると、こうなります。</p>
+    <table class="br-table">
+      <thead><tr><th scope="col">項目</th><th scope="col">内容と、もとにしたもの</th></tr></thead>
+      <tbody>
+        {person.map(({ name, text, basis, note }) => (
+          <tr>
+            <th scope="row">{name}</th>
+            <td>
+              {text}
+              <p class="br-hint"><strong>{basis}</strong>{note && `：${note}`}</p>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="claim-source"><span>引用元：</span><ul class="claim-source-list">{sources.map(({ url, title }) => <li><OutLink href={url} title={title} /></li>)}</ul></div>
+    <p>受診までの期間は病院に来た人だけを調べた数字です。病院に行かなかった人や、診療所に行った人は入っていません。</p>
+    <p>統計で分かるのは同じ状況の人がどれくらいいるかまでです。気持ちや迷いはほとんどが推測になります。</p>
+
+    <h2>メンタルモデルと画面を比べる、3つの判断</h2>
+    <p>その人の思い込みを1つずつ画面と並べて、次のどれかに分けます。</p>
+    <table class="br-table">
+      <thead><tr><th scope="col">判断</th><th scope="col">分け方</th></tr></thead>
+      <tbody>{results.map(({ name, text }) => <tr><th scope="row">{name}</th><td>{text}</td></tr>)}</tbody>
+    </table>
+    <h3>例：同じ人がアプリで相談した時</h3>
+    <table class="br-table">
+      <thead><tr><th scope="col">思っていること</th><th scope="col">画面と、判断</th></tr></thead>
+      <tbody>
+        {compared.map(({ think, screen, result, why }) => (
+          <tr>
+            <td>{think}</td>
+            <td>
+              {screen}
+              <p class="br-hint"><strong>{result}</strong>：{why}</p>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>「ずれている」画面が悪い画面とは限りません。使う人のためにわざと慣れた形と変えていることもあります。記事ではその理由も一緒に考えます。</p>
+
+    <h2>AIでペルソナを作るメリットとデメリット</h2>
+    <h3>メリット</h3>
+    <ul>
+      <li>短い時間で作れて、何度でも作り直せる</li>
+      <li>筆者1人では思いつかない立場や、思い込みに気づくきっかけになる</li>
+      <li>散らばった統計を1人の場面にまとめられる</li>
+      <li>個人情報を集めずに始められる</li>
+    </ul>
+    <h3>デメリット</h3>
+    <ul>
+      <li>もっともらしい作り話が混ざる</li>
+      <li>「この年代ならこう」という決めつけが出やすい</li>
+      <li>どの人も似てきて、本当の利用者ほどばらつかない</li>
+      <li>実際に使った人の驚きや、予想外の使い方は出てこない</li>
+    </ul>
+    <div class="cited">
+      <p>AIで作ったペルソナに選挙や世論調査の質問をした研究でも、答えが現実の結果から大きくずれることがあると報告されています。</p>
+      <div class="claim-source"><span>引用元：</span><ul class="claim-source-list"><li><OutLink href="https://arxiv.org/abs/2503.16527" title="LLM Generated Persona is a Promise with a Catch（arXiv、2025年、英語）" /></li></ul></div>
+    </div>
+
+    <h2>記事に書く時に守っていること</h2>
+    <ul>
+      <li>想定だと分かるように書く。名前や顔写真は付けない</li>
+      <li>年齢や性別から、性格や得意・不得意を決めない</li>
+      <li>AIが作った言葉を利用者の声として引用しない</li>
+      <li>「この人なら、〜と感じるかもしれません」のように、仮説だと分かる言い方にする</li>
+      <li>見ていない画面について、つまずくと言い切らない</li>
+    </ul>
+  </div>
+</Base>

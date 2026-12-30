@@ -12,6 +12,24 @@ const toEntry = (el: HTMLElement): Entry => ({
   text: el.dataset.text ?? '',
 });
 
+// ---- 狭い画面のメニュー。押すと開き、もう一度押すか Esc で閉じる ----
+const head = one('[data-site-head]')!;
+const menu = one('.br-site-menu', head)!;
+const openMenu = (open: boolean) => {
+  head.toggleAttribute('data-open', open);
+  menu.setAttribute('aria-expanded', String(open));
+};
+menu.addEventListener('click', () => openMenu(!head.hasAttribute('data-open')));
+head.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !head.hasAttribute('data-open')) return;
+  openMenu(false);
+  menu.focus();
+});
+// 「戻る」で戻ってきた時に、開いたまま残さない
+addEventListener('pageshow', (event) => {
+  if (event.persisted) openMenu(false);
+});
+
 // ---- 一覧（検索・絞り込み・ページ送り）。状態は URL に持つ ----
 const list = one('[data-list]');
 if (list) {

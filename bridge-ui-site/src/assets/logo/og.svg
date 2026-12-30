@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
 <rect width="1200" height="630" fill="#fff"/><defs><linearGradient id="bridge"><stop offset="0" stop-color="#ff17ff"/><stop offset="1" stop-color="#008cff"/></linearGradient></defs><rect y="606" width="1200" height="24" fill="url(#bridge)"/>
-<image href="bridgeui.png" x="86" y="79" width="560" height="100" />
+<image href="bridgeui.png" x="84" y="62" width="492" height="150" />
 <text x="84" y="350" font-family="Hiragino Sans, Noto Sans JP, sans-serif" font-weight="700" font-size="92" fill="#000000">設計の「なぜ」をたどる</text>
 <text x="90" y="440" font-family="Hiragino Sans, Noto Sans JP, sans-serif" font-weight="400" font-size="36" fill="#595959">身近なサービスの画面や体験を、課題と仮説から読み解く</text>
 </svg>

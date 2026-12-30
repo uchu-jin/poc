@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Analytics from '../components/Analytics.astro';
 import Logo from '../components/Logo.astro';
+import Icon from '../components/br/Icon.astro';
 import Notice from '../components/br/Notice.astro';
 import { hasServiceGroups } from '../lib/content';
 import { isPreview, site } from '../lib/site';
@@ -26,6 +27,7 @@ const nav = [
   // 同じサービスの記事が2本そろうまでは、記事一覧と同じ内容になるので出さない
   ...((await hasServiceGroups()) ? [{ href: '/services/', label: 'サービス別' }] : []),
   { href: '/references/', label: '参考ページ' },
+  { href: '/mental-model/', label: 'メンタルモデル' },
   { href: '/about/', label: 'このサイトについて' },
 ];
 const footer = [
@@ -72,10 +74,14 @@ const footer = [
   </head>
   <body class="br">
     <a class="skip" href="#main">本文へ移動</a>
-    <header class="site-head">
+    <header class="site-head" data-site-head>
       <div class="wrap">
         <a class="site-name" href="/" aria-label={site.name}><Logo /></a>
-        <nav class="site-nav" aria-label="メイン">
+        {/* 狭い画面だけに出る。bridge-ui の SiteHeader と同じ構造 */}
+        <button type="button" class="br-site-menu needs-js" aria-expanded="false" aria-controls="site-menu" aria-label="メニュー">
+          <Icon name="menu" size="large" />
+        </button>
+        <div id="site-menu" class="site-menu-panel"><nav class="site-nav" aria-label="メイン">
           {
             nav.map(({ href, label }) => (
               <a class="br-link" href={href} aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}>
@@ -83,7 +89,7 @@ const footer = [
               </a>
             ))
           }
-        </nav>
+        </nav></div>
       </div>
     </header>
     <slot name="hero" />
