@@ -15,7 +15,9 @@ html:not(.js) .needs-js { display: none !important; }
 html { scroll-padding-top: var(--br-near-thing); }
 
 /* ---- 骨組み ---- */
-:root { --gutter: var(--br-near-attribute); --br-color-ground: var(--br-palette-neutral-0); /* 背景は白 */ }
+:root { --gutter: var(--br-near-attribute); --br-color-ground: var(--br-palette-neutral-0); /* 背景は白 */
+  /* 文字の大きさ。基本は18px、最小は12px（--br-text-note）。bridge-ui の基本は16pxなので、近い大きさの2つも一緒に上げる */
+  --br-text-body: 1.125rem; --br-text-lead: 1.3125rem; --br-text-name: 1.375rem; }
 @media (min-width: 48rem) { :root { --gutter: var(--br-near-group); } }
 .wrap { width: min(72rem, 100% - 2 * var(--gutter)); margin-inline: auto; }
 .skip { position: absolute; inset: 0 auto auto 0; z-index: 1; padding: var(--br-near-part) var(--br-near-attribute); background: var(--br-color-surface); color: var(--br-color-record); transform: translateY(-110%); }
@@ -29,6 +31,27 @@ html { scroll-padding-top: var(--br-near-thing); }
 .site-nav .br-link { display: inline-flex; align-items: center; min-height: var(--br-reach-target); }
 .site-nav .br-link:not(:hover) { text-decoration: none; }
 .site-nav [aria-current] { color: var(--br-color-ink); font-weight: var(--br-weight-name); }
+/* 狭い画面では、上のメニューを三本線にする。押すと下に開き、線は×に変わる。JavaScript が動かない時は、開いたまま */
+.site-menu-panel { display: contents; }
+@media (max-width: 47.99rem) {
+  .br-site-menu { display: inline-flex; justify-content: center; min-width: var(--br-reach-target); margin-right: calc(-1 * var(--br-near-part)); color: var(--br-color-ink); }
+  .br-site-menu path { transform-origin: 12px 12px; }
+  [data-open] .br-site-menu path:nth-child(1) { transform: rotate(45deg) translateY(7px); }
+  [data-open] .br-site-menu path:nth-child(2) { opacity: 0; }
+  [data-open] .br-site-menu path:nth-child(3) { transform: rotate(-45deg) translateY(-7px); }
+  .js .site-menu-panel { display: grid; flex-basis: 100%; grid-template-rows: 0fr; margin-top: calc(-1 * var(--br-near-part)); visibility: hidden; opacity: 0; }
+  .js [data-open] .site-menu-panel { grid-template-rows: 1fr; margin-top: 0; visibility: visible; opacity: 1; }
+  .js .site-menu-panel > .site-nav { display: grid; min-height: 0; overflow: hidden; }
+  .js .site-menu-panel .br-link { border-bottom: var(--br-shape-line-width) solid var(--br-color-line); }
+  .js .site-menu-panel .br-link:first-child { border-top: var(--br-shape-line-width) solid var(--br-color-line); }
+  /* 動きを減らす設定の人には、濃さだけを変える */
+  .js .site-menu-panel { transition: opacity var(--br-motion-respond) ease; }
+  .js .site-menu-panel .br-link:focus-visible { outline-offset: calc(-1 * var(--br-shape-line-width-strong)); }
+}
+@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
+  .br-site-menu path { transition: transform var(--br-motion-respond) ease, opacity var(--br-motion-respond) ease; }
+  .js .site-menu-panel { transition: grid-template-rows var(--br-motion-respond) ease, margin-top var(--br-motion-respond) ease, opacity var(--br-motion-respond) ease, visibility var(--br-motion-respond); }
+}
 
 .hero .wrap { display: grid; gap: var(--br-near-attribute); padding-block: var(--br-near-group); }
 .hero h1 { font: var(--br-type-title); }
@@ -138,6 +161,9 @@ main { display: block; padding-block: var(--br-near-group) var(--br-near-context
 .prose li + li { margin-top: var(--br-near-word); }
 .prose a { color: var(--br-color-record); text-underline-offset: 0.25em; }
 .prose code { font-family: var(--br-font-record); }
+/* 文章の入る表。bridge-ui の表は折り返さないので、本文では折り返す（項目名は折り返さない） */
+.prose .br-table :is(td, thead th) { white-space: normal; }
+.prose .br-table td > p { margin-top: var(--br-near-word); }
 .cited > * + * { margin-top: var(--br-near-attribute); }
 .cited > .claim-source { margin-top: var(--br-near-part); }
 .claim > * + * { margin-top: var(--br-near-part); }

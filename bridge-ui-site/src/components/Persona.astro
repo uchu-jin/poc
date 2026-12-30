@@ -1,0 +1,19 @@
+---
+/** 想定ペルソナの表。「AIで作った架空の人」とは書かない（本人の決定）。決まりは docs/persona-guideline.md */
+const names = ['属性', '目的', '場面', '判断の基準', '不安と口癖', '使う時の状況'];
+interface Props {
+  /** 状況で呼ぶ。人の名前は付けない */
+  name: string;
+  items: { name: string; text: string; basis: '数字あり' | '推測' }[];
+}
+const { name, items } = Astro.props;
+if (items.map((i) => i.name).join() !== names.join()) throw new Error(`<Persona> の項目は「${names.join('」「')}」の順に書いてください。`);
+for (const i of items) if (!['数字あり', '推測'].includes(i.basis)) throw new Error(`<Persona> の「${i.name}」の basis は「数字あり」か「推測」にしてください。`);
+---
+
+<table class="br-table">
+  <thead><tr><th scope="col">項目</th><th scope="col">{name}</th></tr></thead>
+  <tbody>
+    {items.map((i) => <tr><th scope="row">{i.name}</th><td>{i.text}<p class="br-hint">{i.basis}</p></td></tr>)}
+  </tbody>
+</table>

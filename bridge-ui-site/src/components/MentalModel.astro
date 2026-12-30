@@ -1,0 +1,16 @@
+---
+/** メンタルモデルの表。使う人の思い込みと、画面を並べる。決まりは docs/persona-guideline.md */
+const results = ['合っている', 'ずれている', '画面では分からない'];
+interface Props {
+  rows: { think: string; screen: string; result: '合っている' | 'ずれている' | '画面では分からない'; why: string }[];
+}
+const { rows } = Astro.props;
+for (const r of rows) if (!results.includes(r.result)) throw new Error(`<MentalModel> の result は「${results.join('」「')}」のどれかにしてください。`);
+---
+
+<table class="br-table">
+  <thead><tr><th scope="col">思っていそうなこと</th><th scope="col">画面と、判断</th></tr></thead>
+  <tbody>
+    {rows.map((r) => <tr><td>{r.think}</td><td>{r.screen}<p class="br-hint"><strong>{r.result}</strong>：{r.why}</p></td></tr>)}
+  </tbody>
+</table>
