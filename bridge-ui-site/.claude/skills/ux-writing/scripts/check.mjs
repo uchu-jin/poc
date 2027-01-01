@@ -14,7 +14,7 @@ const rules = [
   ['決まり文句', /寄り添|紐解|シームレス|最大化|重要なのは|大切なのは|過言では|まさに|ほかなりません|いかがでした|本記事|さまざまな|において/g, 0],
   ['似ているようで', /似ているようで|反対のことをしているようで/g, 0],
   ['かもしれない', /かもしれま?せ?ん?/g, 4],
-  ['問いかけ', /(でしょうか|のか|ませんか|どうなるか)。|？(?!」)/g, 0],
+  ['問いかけ', /(でしょうか|のか|ないか|ませんか|どうなるか)。|？(?!」)/g, 0],
   ['文の頭の言葉の後の読点', /(?:^|(?<=。))(でも|ただ|そこで|では|それでも|また|さらに|ところが|しかし)、/gm, 0],
   ['架空の人と書いている', /架空の(人|利用者)/g, 0],
   ['ではなく', /ではなく/g, 5],
@@ -41,6 +41,13 @@ for (const [slug, file] of files) {
   // 「」の中は、画面の言葉の引用なので数えない
   const many = body.split(/(?<=。)|\n/).map((x) => x.trim()).filter((x) => x.endsWith('。') && (x.replace(/「[^」]*」/g, '').match(/、/g) ?? []).length >= 3);
   if (many.length > 2) { console.log(`  読点が3つ以上の文：${many.length}（目安2）`); for (const s of many.slice(0, 6)) console.log(`    ${s}`); }
+}
+// 説明文と本文の終わり方は、並べて読むと型の繰り返しに気づきやすい
+console.log('\n■ 説明文の最後の文と、本文の最後の文（同じ終わり方が続いていないか）');
+for (const [slug, file] of files) {
+  const src = readFileSync(file, 'utf8');
+  const last = (s) => s.trim().split(/(?<=。)/).filter((x) => x.trim()).at(-1)?.trim();
+  console.log(`  ${slug}\n    説明文：${last(src.match(/^description: (.*)$/m)?.[1] ?? '')}\n    本文：${last(plain(src.slice(src.indexOf('\n---\n', 4) + 5)))}`);
 }
 console.log('\n■ 2本以上の記事にある同じ文');
 for (const [s, list] of seen) if (list.length > 1) console.log(`  ${list.length}本：${s}`);

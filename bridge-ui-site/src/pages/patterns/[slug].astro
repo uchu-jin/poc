@@ -34,7 +34,7 @@ const toc = [
   ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text })),
   { id: 'articles', text: '関連する記事' },
   { id: 'subject', text: '調べた範囲' },
-  { id: 'references', text: '出典' },
+  ...(data.references.length > 0 ? [{ id: 'references', text: '出典' }] : []),
 ];
 const kinds = { official: '公式の説明', original: '原典', introduction: '紹介記事' };
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -88,7 +88,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
         <Content components={{ Official, Wire }} />
 
         <h2 id="articles">関連する記事</h2>
-        <p>このページで例に挙げた画面を、使う人の課題から読み解いた記事です。</p>
+        <p>近い場面で、よくある画面と違う形にしているサービスを取り上げた記事です。</p>
         <ul>{articles.map((a) => <li><a class="br-link" href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}</ul>
 
         <h2 id="subject">調べた範囲</h2>
@@ -97,10 +97,16 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
           <Field label="確かめた日">{formatDate(data.checkedAt)}</Field>
         </dl>
 
-        <h2 id="references">出典</h2>
-        <ol>
-          {data.references.map((ref) => <li><OutLink href={ref.url} title={ref.title} />（{kinds[ref.kind]}）</li>)}
-        </ol>
+        {
+          data.references.length > 0 && (
+            <>
+              <h2 id="references">出典</h2>
+              <ol>
+                {data.references.map((ref) => <li><OutLink href={ref.url} title={ref.title} />（{kinds[ref.kind]}）</li>)}
+              </ol>
+            </>
+          )
+        }
       </div>
     </div>
   </article>
