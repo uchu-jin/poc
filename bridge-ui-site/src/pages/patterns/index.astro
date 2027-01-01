@@ -1,0 +1,29 @@
+---
+import PatternItem from '../../components/PatternItem.astro';
+import Base from '../../layouts/Base.astro';
+import { getPatterns, groupByCategory, isPatternDraft } from '../../lib/patterns';
+
+const patterns = await getPatterns();
+const groups = groupByCategory(patterns);
+---
+
+<Base
+  title="画面パターン"
+  description="比較、EC、申し込み、AIアシスタントのよく見かける画面と実際のサービスの画面を並べ、どこを変えているのか、なぜ変えたのかを読み解きます。"
+  noindex={patterns.every(isPatternDraft)}
+>
+  <div class="page-head">
+    <h1 class="page-title">画面パターン</h1>
+    <p class="lede">サービスの種類ごとに、よく見かける画面と記事で取り上げたサービスの画面を並べています。どこを変えているのか、なぜ変えたのかが分かります。</p>
+  </div>
+  {
+    groups.map((kind) => (
+      <section class="section" aria-labelledby={`kind-${kind.id}`}>
+        <div class="section-head"><h2 id={`kind-${kind.id}`}>{kind.label}</h2></div>
+        <p class="br-hint" style="margin-bottom: var(--br-near-attribute)">{kind.note}</p>
+        <ul class="br-collection-list">{kind.patterns.map((pattern) => <PatternItem pattern={pattern} />)}</ul>
+      </section>
+    ))
+  }
+  {groups.length === 0 && <div class="br-collection-message"><p>画面パターンはまだありません。</p></div>}
+</Base>

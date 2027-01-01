@@ -1,0 +1,14 @@
+---
+import TextField from '@/components/br/TextField.astro';
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="レストランの予約">
+  <div class="s-part"><span class="pin">1</span><TextField label="人数" required value="4名" /></div>
+  <TextField label="日時" required value="1月10日（日）18:00" />
+  <div class="s-part"><span class="pin">2</span><TextField label="名前" required /></div>
+  <TextField label="電話番号" required />
+  <TextField label="メールアドレス" required />
+  <div class="s-part"><span class="pin">3</span><label><input type="checkbox" /> お店からのお知らせを読んで同意する</label></div>
+  <div><span class="br-action" data-weight="main">予約する</span></div>
+</Screen>

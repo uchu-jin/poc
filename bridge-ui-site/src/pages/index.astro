@@ -33,6 +33,7 @@ const latest = articles.slice(0, 6);
   </div>
 
   <Needs articles={articles} />
+  <Categories />
 
   <section class="section" aria-labelledby="latest-title">
     <div class="section-head"><h2 id="latest-title">最新記事</h2></div>
@@ -44,6 +45,4 @@ const latest = articles.slice(0, 6);
       )
     }
   </section>
-
-  <Categories articles={articles} />
 </Base>

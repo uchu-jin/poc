@@ -1,0 +1,19 @@
+---
+/** 筆者が作った例の画面（<Wire kind="example">）の枠。中は bridge-ui の部品で作る。
+ *  番号を付ける所は <div class="s-part"><span class="pin">1</span>…</div> で囲むと、枠の線の上に番号が載る */
+interface Props {
+  /** 画面の上に出るサービスの名前（架空） */
+  name: string;
+  /** 画面を2枚以上並べる時の、枠の上の言葉 */
+  label?: string;
+}
+const { name, label } = Astro.props;
+---
+
+<div class="s-item">
+  {label && <p class="s-label">{label}</p>}
+  <div class="s-screen">
+    <p class="s-bar">{name}</p>
+    <div class="s-body"><slot /></div>
+  </div>
+</div>

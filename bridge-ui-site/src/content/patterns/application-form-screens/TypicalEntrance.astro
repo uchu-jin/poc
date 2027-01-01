@@ -1,0 +1,18 @@
+---
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="保険会社のトップページ">
+  <div class="s-part">
+    <span class="pin">1</span>
+    <div class="s-actions">
+      <span class="br-action" data-weight="main">保険料を見積もる</span>
+      <span class="br-action">資料を請求する</span>
+    </div>
+  </div>
+  <div class="s-part">
+    <span class="pin">2</span>
+    <p class="s-name">保険の種類から探す</p>
+    <div class="s-actions">{['死亡保険', '医療保険', 'がん保険'].map((name) => <span class="br-action">{name}</span>)}</div>
+  </div>
+</Screen>

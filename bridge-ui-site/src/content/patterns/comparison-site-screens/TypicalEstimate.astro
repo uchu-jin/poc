@@ -1,0 +1,22 @@
+---
+import TextField from '@/components/br/TextField.astro';
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="引越しの一括見積もり">
+  <div class="s-part">
+    <span class="pin">1</span>
+    <div class="fields">
+      <TextField label="今の住所の郵便番号" />
+      <TextField label="引越し先の都道府県" />
+    </div>
+  </div>
+  <div class="s-part">
+    <span class="pin">2</span>
+    <div class="s-actions"><span class="br-action" data-weight="main">最大10社に頼む</span></div>
+  </div>
+  <div class="s-part"><span class="pin">3</span><p class="br-hint">各社から、電話かメールで見積もりが届きます。</p></div>
+</Screen>
+<style>
+  .fields { display: grid; gap: var(--br-near-attribute); }
+</style>

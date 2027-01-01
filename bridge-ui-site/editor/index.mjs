@@ -5,17 +5,17 @@ import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { readTexts, writeTexts } from './text.mjs';
 
 const root = new URL('../', import.meta.url);
-const folders = ['drafts/', 'src/content/articles/'];
+const folders = [['drafts/', 'articles'], ['src/content/articles/', 'articles'], ['drafts/patterns/', 'patterns'], ['src/content/patterns/', 'patterns']];
 const hash = (text) => createHash('sha256').update(text).digest('hex');
 
 async function listArticles() {
   const all = [];
-  for (const folder of folders) {
+  for (const [folder, section] of folders) {
     const names = await readdir(new URL(folder, root)).catch(() => []);
     for (const slug of names) {
       const file = new URL(`${folder}${slug}/index.mdx`, root);
       if (!existsSync(file)) continue;
-      all.push({ slug, file, title: readTexts(await readFile(file, 'utf8')).find((t) => t.label === '題')?.value ?? slug });
+      all.push({ slug, file, path: `/${section}/${slug}/`, title: readTexts(await readFile(file, 'utf8')).find((t) => t.label === '題')?.value ?? slug });
     }
   }
   return all;
@@ -62,7 +62,7 @@ async function handle(req, res) {
 
   const articles = await listArticles();
   const slug = url.searchParams.get('article');
-  if (!slug) return send(200, articles.map(({ slug, title }) => ({ slug, title })));
+  if (!slug) return send(200, articles.map(({ slug, title, path }) => ({ slug, title, path })));
   const article = articles.find((a) => a.slug === slug);
   if (!article) return send(404, { message: '記事が見つかりません。' });
 

@@ -1,0 +1,15 @@
+---
+import { categoryLabel } from '../lib/categories';
+import { type Pattern } from '../lib/patterns';
+import Thing from './br/Thing.astro';
+
+interface Props { pattern: Pattern; headingLevel?: 2 | 3 }
+const { pattern, headingLevel = 3 } = Astro.props;
+const { data } = pattern;
+---
+
+<li class="item">
+  <Thing kind={categoryLabel(data.category)} name={data.title} href={`/patterns/${pattern.id}/`} headingLevel={headingLevel}>
+    <p>{data.description}</p>
+  </Thing>
+</li>

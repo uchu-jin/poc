@@ -1,0 +1,16 @@
+---
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="「掃除機A」の検索結果">
+  {[['お店1', '26,800円', '送料無料'], ['お店2', '27,800円', '送料無料'], ['お店3', '26,500円', '送料880円']].map(([shop, price, note], i) => (
+    <div class="s-part">
+      {i === 0 && <span class="pin">1</span>}
+      <div class="s-card">
+        <p class="s-name">掃除機A</p>
+        <p><b>{price}</b>　{note}</p>
+        <p class="br-hint">{shop}{i === 1 && <span class="pin">2</span>}</p>
+      </div>
+    </div>
+  ))}
+</Screen>

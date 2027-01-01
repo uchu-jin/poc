@@ -9,7 +9,7 @@
 :where(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; }
 :where(ul, ol) { padding: 0; list-style: none; }
 :where(a):focus-visible { outline: var(--br-shape-line-width-strong) solid var(--br-color-you); outline-offset: var(--br-shape-line-width-strong); }
-:where(h1, h2, h3) { text-wrap: balance; line-break: strict; word-break: auto-phrase; }
+:where(h1, h2, h3) { line-break: strict; }
 [hidden] { display: none !important; }
 html:not(.js) .needs-js { display: none !important; }
 html { scroll-padding-top: var(--br-near-thing); }
@@ -68,11 +68,17 @@ main { display: block; padding-block: var(--br-near-group) var(--br-near-context
 .page-head, .article-head { display: grid; gap: var(--br-near-attribute); margin-bottom: var(--br-near-group); }
 .lede { max-width: 40em; color: var(--br-color-ink-soft); }
 
-/* ---- 情報設計から探す ---- */
-.cats ul { display: grid; padding: 0; list-style: none; border-top: var(--br-shape-line-width) solid var(--br-color-line); }
-.cats li { padding-block: var(--br-near-attribute); border-bottom: var(--br-shape-line-width) solid var(--br-color-line); }
-.cats .br-link { font: var(--br-type-name); }
-@media (min-width: 48rem) { .cats ul { grid-template-columns: 1fr 1fr; column-gap: var(--br-near-group); } }
+/* ---- 画面から探す ---- */
+.cats ul ul { padding: 0; list-style: none; }
+.cats ul ul li { padding-block: var(--br-near-word); }
+.cats h3 { display: flex; align-items: center; gap: var(--br-near-part); font: var(--br-type-name); }
+.cats-emoji { font: var(--br-type-name); }
+.cats li > .cats-emoji { margin-right: var(--br-near-part); }
+.cats .cats-group { margin-top: var(--br-near-attribute); }
+.cats > ul { display: grid; padding: 0; list-style: none; border-top: var(--br-shape-line-width) solid var(--br-color-line); }
+.cats > ul > li { padding-block: var(--br-near-attribute); border-bottom: var(--br-shape-line-width) solid var(--br-color-line); }
+.cats > ul > li > .br-link { font: var(--br-type-name); }
+@media (min-width: 48rem) { .cats > ul { grid-template-columns: 1fr 1fr; column-gap: var(--br-near-group); } }
 
 /* ---- 課題から探す ---- */
 @media (min-width: 64rem) { .needs-columns { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--br-near-group); } }
@@ -98,6 +104,10 @@ main { display: block; padding-block: var(--br-near-group) var(--br-near-context
   .item .br-thing:has(> .thumb) > :not(.thumb) { grid-column: 2; }
 }
 
+/* ---- 選択肢。押せると分かるように角を少し丸める。丸は、文字の1行目の高さの真ん中にそろえる（bridge-ui のままだと上にずれる） ---- */
+.br-choice-option { border-radius: 5px; }
+.br-choice-option input { width: 1em; height: 1em; margin: calc((1lh - 1em) / 2) 0 0; font: inherit; }
+
 /* ---- 検索・絞り込み ---- */
 .filters { display: grid; gap: var(--br-near-thing); margin-bottom: var(--br-near-group); }
 .choices { display: grid; gap: var(--br-near-thing); }
@@ -111,7 +121,6 @@ main { display: block; padding-block: var(--br-near-group) var(--br-near-context
 .article-head { align-items: center; gap: var(--br-near-thing) var(--br-near-group); }
 .article-intro { display: grid; gap: var(--br-near-attribute); }
 .article-head h1 { font: var(--br-type-title); }
-.keep { white-space: nowrap; }
 .target { font: var(--br-type-label); }
 .hero-grid { align-items: center; }
 .hero-text { display: grid; gap: var(--br-near-attribute); }
@@ -181,7 +190,7 @@ main { display: block; padding-block: var(--br-near-group) var(--br-near-context
 .flow .branch { padding-left: var(--br-near-attribute); border-left: var(--br-shape-line-width-strong) var(--br-line-open) var(--br-color-line-strong); font: var(--br-type-label); }
 figcaption { margin-bottom: var(--br-near-attribute); }
 
-/* ---- 自作のワイヤー（略図）。操作できる部品に見えないよう、影や色は使わない ---- */
+/* ---- 自作のワイヤー（略図）。操作できる部品に見えないよう、影や色は使わない。筆者が作った例だけは、下の s- で bridge-ui の部品を使う ---- */
 .prose .wire { margin-block: var(--br-near-thing); }
 .wire figcaption { display: grid; gap: var(--br-near-word); }
 .wire-body { display: grid; gap: var(--br-near-thing); }
@@ -217,6 +226,38 @@ figcaption { margin-bottom: var(--br-near-attribute); }
 .w-pick { background: var(--br-color-record-wash); font-weight: var(--br-weight-name); }
 
 .wire-page { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--br-near-word); margin-top: var(--br-near-attribute); font: var(--br-type-label); }
+/* 筆者が作った例の画面。中身は bridge-ui の部品（br-）。ここには画面の枠と、会話の並びだけを書く */
+.wire:is([data-kind='example'], [data-kind='typical']) .wire-frame { grid-template-columns: minmax(0, 1fr); gap: var(--br-near-thing); justify-items: center; padding: var(--br-near-thing) var(--br-near-attribute); border: 0; background: var(--br-color-record-wash); color: var(--br-color-ink); font-size: 1rem; }
+@media (min-width: 48rem) { .wire:is([data-kind='example'], [data-kind='typical']) .wire-frame:has(> .s-item + .s-item) { grid-template-columns: 1fr 1fr; align-items: start; } }
+/* 「よくある画面」と「サービスの画面」を並べる。狭い画面では縦に続ける */
+.versus { display: grid; gap: var(--br-near-group); margin-block: var(--br-near-thing); }
+.prose .versus > .wire { min-width: 0; margin: 0; }
+@media (min-width: 48rem) { .versus { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--br-near-thing); align-items: start; } }
+.s-item { width: 100%; max-width: 24rem; }
+.s-label { margin-bottom: var(--br-near-part) !important; font-weight: var(--br-weight-name); }
+.s-screen { border: var(--br-shape-line-width) solid var(--br-color-line-strong); border-radius: var(--br-shape-thing); background: var(--br-color-surface); }
+.s-bar { padding: var(--br-near-attribute); border-bottom: var(--br-shape-line-width) solid var(--br-color-line); font-weight: var(--br-weight-name); }
+.s-body { display: grid; gap: var(--br-near-thing); padding: var(--br-near-thing) var(--br-near-attribute); }
+.s-part { position: relative; }
+.s-part > .pin { position: absolute; top: 0; left: calc(-1 * var(--br-near-attribute)); translate: -50% 0; }
+.br-textfield > .s-part { margin-bottom: var(--br-near-part); }
+.s-screen .br-action { max-width: 100%; font-size: 1rem; white-space: normal; text-align: start; }
+.s-screen .br-action[data-weight='main'] { white-space: nowrap; }
+.s-actions { display: grid; justify-items: start; gap: var(--br-near-part); margin-top: var(--br-near-part); }
+.s-send { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--br-near-part); }
+.s-send .br-action { padding-inline: var(--br-near-attribute); }
+.s-you, .s-answer { max-width: 88%; padding: var(--br-near-part) var(--br-near-attribute); border-radius: var(--br-shape-thing); }
+.s-you { justify-self: end; background: var(--br-color-you-wash); }
+.s-answer { background: var(--br-color-record-wash); }
+.s-row .br-choice-list { grid-template-columns: 1fr 1fr; }
+.s-card { display: grid; gap: var(--br-near-part); padding: var(--br-near-attribute); border: var(--br-shape-line-width) solid var(--br-color-line); border-radius: var(--br-shape-thing); }
+.s-name { font-weight: var(--br-weight-name); }
+.s-screen .br-fields { grid-template-columns: minmax(0, 1fr); gap: var(--br-near-part); margin: 0; }
+.s-screen .br-field { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--br-near-part); }
+.s-screen .br-field :is(dt, dd) { margin: 0; }
+.s-price { padding: var(--br-near-attribute); border: var(--br-shape-line-width-strong) solid var(--br-color-record); border-radius: var(--br-shape-thing); }
+.s-price strong { display: block; margin-bottom: var(--br-near-attribute); font-size: var(--br-text-name); }
+
 /* wide の略図の中で使う部品。棒の長さは、もとの数に比例させる */
 .wire-body[data-wide] .wire-frame { gap: var(--br-near-attribute); }
 .wire-frame p { margin: 0; }

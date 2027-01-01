@@ -1,0 +1,9 @@
+---
+import Choice from '@/components/br/Choice.astro';
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="豆乳スープ">
+  <div class="s-part s-row"><span class="pin">1</span><Choice label="味" name="typical-taste" pick="one" value="corn" options={[{ value: 'corn', label: 'コーン' }, { value: 'tomato', label: 'トマト' }]} /></div>
+  <div class="s-part s-row"><span class="pin">2</span><Choice label="サイズ" name="typical-size" pick="one" value="s" options={[{ value: 's', label: '10食分' }, { value: 'l', label: '30食分' }]} /></div>
+</Screen>

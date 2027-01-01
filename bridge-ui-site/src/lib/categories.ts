@@ -1,11 +1,12 @@
-/** 記事のカテゴリ（情報設計の種類）。サイトもアプリも、使う人が何をする場かで分ける。1本に1つだけ付ける。並びもこの順。
+/** 記事と画面パターンのカテゴリ（作る画面の種類）。両方で同じものを使う。サイトもアプリも、使う人が何をする場かで分ける。1本に1つだけ付ける。並びもこの順。
  *  アプリも入るので、名前に「サイト」と付けない。
+ *  emoji は「画面から探す」で名前の前に付ける絵文字。
  *  操作の形（会話、比較表など）は種類ではないので、下の tags に入れる。足す時は、その種類の記事を書く時に足す */
 export const categories = [
-  { id: 'compare', label: '比較', note: '商品や会社を見比べて選ぶ' },
-  { id: 'ec', label: 'EC', note: '商品を選んで買う' },
-  { id: 'apply', label: '申し込み', note: '通信や保険などを契約する' },
-  { id: 'assistant', label: 'AIアシスタント', note: 'AIに相談する、任せる' },
+  { id: 'compare', label: '比較', emoji: '⚖️', note: '商品や会社を見比べて選ぶ' },
+  { id: 'ec', label: 'EC', emoji: '🛒', note: '商品を選んで買う' },
+  { id: 'apply', label: '申し込み', emoji: '📝', note: '見積もる、申し込む、契約する' },
+  { id: 'assistant', label: 'AIアシスタント', emoji: '🤖', note: 'AIに相談する、任せる' },
 ] as const;
 export type CategoryId = (typeof categories)[number]['id'];
 export const categoryIds = categories.map((c) => c.id) as [CategoryId, ...CategoryId[]];
