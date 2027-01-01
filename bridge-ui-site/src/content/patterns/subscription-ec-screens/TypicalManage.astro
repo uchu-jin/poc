@@ -1,0 +1,19 @@
+---
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="定期購入の確認と変更">
+  <div class="s-part">
+    <span class="pin">1</span>
+    <div class="s-card">
+      <p class="s-name">豆乳スープ 10食分</p>
+      <p>次のお届け：<b>2月10日（水）</b></p>
+      <p class="br-hint">変更できるのは2月3日（水）まで</p>
+    </div>
+  </div>
+  <div class="s-part">
+    <span class="pin">2</span>
+    <div class="s-actions">{['次のお届け日を変える', 'お届けの間隔を変える', '次の1回を休む'].map((name) => <span class="br-action">{name}</span>)}</div>
+  </div>
+  <div class="s-part"><span class="pin">3</span><p>定期購入を解約する</p></div>
+</Screen>

@@ -18,7 +18,7 @@ export const groupByCategory = (patterns: Pattern[]) =>
     .map((c) => ({ ...c, patterns: patterns.filter((p) => p.data.category === c.id) }))
     .filter((c) => c.patterns.length > 0);
 
-/** この記事を例に挙げている画面パターン */
+/** この記事に近い画面を紹介している画面パターン */
 export const patternsFor = (articleId: string, patterns: Pattern[]) =>
   patterns.filter((p) => p.data.articles.some((a) => a.id === articleId));
 

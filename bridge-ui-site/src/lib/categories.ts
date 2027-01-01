@@ -5,7 +5,7 @@
 export const categories = [
   { id: 'compare', label: '比較', emoji: '⚖️', note: '商品や会社を見比べて選ぶ' },
   { id: 'ec', label: 'EC', emoji: '🛒', note: '商品を選んで買う' },
-  { id: 'apply', label: '申し込み', emoji: '📝', note: '見積もる、申し込む、契約する' },
+  { id: 'apply', label: '申し込み', emoji: '📝', note: '見積もる、申し込む、予約する' },
   { id: 'assistant', label: 'AIアシスタント', emoji: '🤖', note: 'AIに相談する、任せる' },
 ] as const;
 export type CategoryId = (typeof categories)[number]['id'];

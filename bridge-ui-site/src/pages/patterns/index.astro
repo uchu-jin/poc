@@ -9,12 +9,12 @@ const groups = groupByCategory(patterns);
 
 <Base
   title="画面パターン"
-  description="比較、EC、申し込み、AIアシスタントのよく見かける画面と実際のサービスの画面を並べ、どこを変えているのか、なぜ変えたのかを読み解きます。"
+  description="比較、EC、申し込み、AIアシスタントでよく見かける画面を図で紹介します。よく使われる理由と、使う人が困りやすい所も分かります。"
   noindex={patterns.every(isPatternDraft)}
 >
   <div class="page-head">
     <h1 class="page-title">画面パターン</h1>
-    <p class="lede">サービスの種類ごとに、よく見かける画面と記事で取り上げたサービスの画面を並べています。どこを変えているのか、なぜ変えたのかが分かります。</p>
+    <p class="lede">サービスの種類ごとに、よく見かける画面を図で紹介しています。よく使われる理由と、使う人が困りやすい所も分かります。</p>
   </div>
   {
     groups.map((kind) => (

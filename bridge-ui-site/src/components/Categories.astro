@@ -12,7 +12,7 @@ const groups = groupByCategory(await getPatterns());
   groups.length > 0 && (
     <section class="cats section" aria-labelledby="cats-title">
       <div class="section-head"><h2 id="cats-title">画面から探す</h2></div>
-      {!compact && <p class="needs-lead">画面の種類から、よくある画面とサービスごとの違いを探せます。</p>}
+      {!compact && <p class="needs-lead">画面の種類ごとに、よくある画面を図で紹介しています。</p>}
       <ul>
         {groups.map(({ id, label, emoji, note, patterns }) => compact ? (
           <li>

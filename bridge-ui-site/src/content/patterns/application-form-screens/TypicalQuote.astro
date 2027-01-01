@@ -1,0 +1,11 @@
+---
+import Choice from '@/components/br/Choice.astro';
+import TextField from '@/components/br/TextField.astro';
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="保険料の見積もり">
+  <div class="s-part"><span class="pin">1</span><TextField label="生年月日" /></div>
+  <Choice label="性別" name="typical-sex" pick="one" options={[{ value: 'm', label: '男性' }, { value: 'f', label: '女性' }]} />
+  <div class="s-part"><span class="pin">2</span><span class="br-action" data-weight="main">保険料を見る</span></div>
+</Screen>
