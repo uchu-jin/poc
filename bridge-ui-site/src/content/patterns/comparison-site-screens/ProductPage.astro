@@ -1,0 +1,42 @@
+<div class="page">
+  <section>
+    <p class="ask">先に決める：<b>どれを買うか</b><span class="pin">1</span></p>
+    <div class="product">
+      <svg viewBox="0 0 64 96" width="56" height="84" aria-hidden="true"><path d="M42 12 24 80" /><path d="M38 6q12-4 14 6t-8 12" /><rect x="33" y="16" width="13" height="26" rx="6" transform="rotate(15 39 29)" /><path d="M8 84h28" class="head" /></svg>
+      <dl>
+        <div><dt>最安価格</dt><dd>26,500円</dd></div>
+        <div><dt>満足度</dt><dd>4.48（7件）</dd></div>
+        <div><dt>タイプ</dt><dd>スティック</dd></div>
+        <div><dt>本体質量</dt><dd>0.8kg</dd></div>
+      </dl>
+    </div>
+  </section>
+  <p class="next">↓ 同じページの、すぐ下</p>
+  <section>
+    <p class="ask">次に決める：<b>どこで買うか</b><span class="pin">2</span></p>
+    <ul>
+      <li><span>お店A</span><span><b>26,500円</b><small>最安</small></span><span class="go">売り場へ行く</span></li>
+      <li><span>お店B</span><span><b>26,979円</b><small>＋479円</small></span><span class="go">売り場へ行く</span></li>
+      <li><span>お店C</span><span><b>49,280円</b><small>＋22,780円<span class="pin">3</span></small></span><span class="go ask-shop">問い合わせる</span></li>
+    </ul>
+    <p class="soft">全部で6店。ここでは3店だけを描いた</p>
+  </section>
+</div>
+<style>
+  .page { display: grid; gap: var(--br-near-attribute); }
+  .page p, .page ul, .page dl, .page dd { margin: 0; padding: 0; }
+  section { display: grid; gap: var(--br-near-attribute); padding: var(--br-near-attribute); border: var(--br-shape-line-width) solid var(--br-color-line-strong); border-radius: var(--br-shape-thing); }
+  .ask { display: flex; align-items: center; margin: 0; padding: var(--br-near-part) var(--br-near-attribute) !important; border-radius: var(--br-shape-thing); background: var(--br-color-record-wash); }
+  .ask .pin, small .pin { margin-left: var(--br-near-part); }
+  .product { display: flex; align-items: center; gap: var(--br-near-thing); }
+  svg { flex: none; fill: none; stroke: var(--br-color-ink-soft); stroke-width: 5; stroke-linecap: round; }
+  svg rect { fill: var(--br-color-line-strong); stroke: none; }
+  svg .head { stroke-width: 9; }
+  dl { flex: 1; display: grid; }
+  dl > div { display: flex; justify-content: space-between; gap: var(--br-near-part); padding-block: var(--br-near-word); border-bottom: var(--br-shape-line-width) solid var(--br-color-line); }
+  dt, .soft { color: var(--br-color-ink-soft); }
+  .page li { display: grid; grid-template-columns: 1fr 1.6fr auto; align-items: center; gap: var(--br-near-part); margin: 0; padding-block: var(--br-near-part); border-bottom: var(--br-shape-line-width) solid var(--br-color-line); list-style: none; }
+  small { display: block; color: var(--br-color-ink-soft); font-size: var(--br-text-note); }
+  .go { width: 7rem; padding: var(--br-near-part) 0; border: var(--br-shape-line-width) solid var(--br-color-ink-soft); border-radius: var(--br-shape-thing); background: var(--br-color-ink-soft); color: var(--br-color-surface); text-align: center; }
+  .ask-shop { background: var(--br-color-surface); color: var(--br-color-ink); }
+</style>

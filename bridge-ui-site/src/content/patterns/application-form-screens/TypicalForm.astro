@@ -1,0 +1,14 @@
+---
+import TextField from '@/components/br/TextField.astro';
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="保険の資料請求">
+  <div class="s-part"><span class="pin">1</span><p class="br-hint"><b>入力</b> ＞ 商品を選ぶ ＞ 確認 ＞ 完了</p></div>
+  <div class="s-part"><span class="pin">2</span><TextField label="名前" required /></div>
+  <TextField label="生年月日" required />
+  <TextField label="住所" required />
+  <div class="s-part"><span class="pin">3</span><TextField label="電話番号" required /></div>
+  <TextField label="メールアドレス" required />
+  <div><span class="br-action" data-weight="main">次へ</span></div>
+</Screen>

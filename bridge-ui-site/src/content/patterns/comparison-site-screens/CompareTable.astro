@@ -1,0 +1,28 @@
+<table>
+  <thead><tr><td></td><th>製品A</th><th>製品B</th><th>製品C</th></tr></thead>
+  <tbody>
+    <tr class="group"><td colspan="4"><span class="name"><b>色が付く行</b><span class="pin">1</span></span></td></tr>
+    <tr><th>価格</th><td>12,240円</td><td>14,980円</td><td class="best">9,880円</td></tr>
+    <tr><th>順位</th><td class="best">36位</td><td>89位</td><td>93位</td></tr>
+    <tr><th>満足度</th><td>4.12</td><td>3.71</td><td class="best">4.48</td></tr>
+    <tr class="group"><td colspan="4"><span class="name"><b>色が付かない行</b><span class="pin">2</span></span></td></tr>
+    <tr class="weight"><th>質量</th>
+      <td><b>1kg</b><small>ノズルとパイプを除く</small></td>
+      <td><b>1.66kg</b><small>スティック本体</small><b>1.01kg</b><small>ハンディ本体</small></td>
+      <td><b>0.85kg</b><small>本体のみ</small><b>1.4kg</b><small>パイプなどを含む</small></td></tr>
+  </tbody>
+</table>
+<style>
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; }
+  th, td { padding: var(--br-near-part) var(--br-near-word); border-bottom: var(--br-shape-line-width) solid var(--br-color-line); font-weight: var(--br-weight-plain); }
+  thead th { font-weight: var(--br-weight-name); }
+  tbody th { text-align: left; }
+  tr > :first-child { width: 19%; }
+  .group td { padding-top: var(--br-near-attribute); border-bottom: var(--br-shape-line-width-strong) solid var(--br-color-line-strong); text-align: left; }
+  .name { display: flex; align-items: center; gap: var(--br-near-part); }
+  .best { background: var(--br-color-record); color: var(--br-color-surface); font-weight: var(--br-weight-name); }
+  .weight td, .weight th { vertical-align: top; }
+  .weight b, small { display: block; }
+  small { color: var(--br-color-ink-soft); font-size: var(--br-text-note); }
+  small + b { margin-top: var(--br-near-part); }
+</style>

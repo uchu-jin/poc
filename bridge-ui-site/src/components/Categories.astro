@@ -1,23 +1,30 @@
 ---
-import type { Article } from '../lib/content';
-import { usedCategories } from '../lib/categories';
+import { getPatterns, groupByCategory } from '../lib/patterns';
 
-/** 情報設計の種類（カテゴリ）から、記事一覧の絞り込みへ進む */
-interface Props {
-  articles: Article[];
-}
-const used = usedCategories(Astro.props.articles);
+/** 作る画面の種類から、画面パターンを引く。記事は「課題から探す」から引くので、ここには出さない。
+ *  compact は記事ページの一番下用。種類の名前だけを並べ、画面パターンの同じ種類の所へ進む */
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const groups = groupByCategory(await getPatterns());
 ---
 
 {
-  used.length > 1 && (
+  groups.length > 0 && (
     <section class="cats section" aria-labelledby="cats-title">
-      <div class="section-head"><h2 id="cats-title">情報設計から探す</h2></div>
+      <div class="section-head"><h2 id="cats-title">画面から探す</h2></div>
+      {!compact && <p class="needs-lead">画面の種類から、よくある画面とサービスごとの違いを探せます。</p>}
       <ul>
-        {used.map(({ id, label, note, count }) => (
+        {groups.map(({ id, label, emoji, note, patterns }) => compact ? (
           <li>
-            <a class="br-link" href={`/articles/?category=${id}`}>{label}</a><span class="needs-count">{count}件</span>
+            <span class="cats-emoji" aria-hidden="true">{emoji}</span>
+            <a class="br-link" href={`/patterns/#kind-${id}`}>{label}</a><span class="needs-count">{patterns.length}件</span>
             <p class="br-hint">{note}</p>
+          </li>
+        ) : (
+          <li>
+            <h3><span class="cats-emoji" aria-hidden="true">{emoji}</span>{label}</h3>
+            <p class="br-hint">{note}</p>
+            <ul class="cats-group">{patterns.map((p) => <li><a class="br-link" href={`/patterns/${p.id}/`}>{p.data.title}</a></li>)}</ul>
           </li>
         ))}
       </ul>

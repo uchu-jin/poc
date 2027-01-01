@@ -1,0 +1,17 @@
+---
+import Choice from '@/components/br/Choice.astro';
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="豆乳スープ 10食分">
+  <div class="s-part"><span class="pin">1</span><Choice label="買い方" name="typical-buy" pick="one" value="sub" options={[{ value: 'sub', label: '定期購入（10%引き）' }, { value: 'once', label: '1回だけ買う' }]} /></div>
+  <div class="s-part">
+    <span class="pin">2</span>
+    <div class="s-price">
+      <p class="br-hint">通常 3,000円</p>
+      <strong>2,700円　送料無料</strong>
+      <span class="br-action" data-weight="main">カートに入れる</span>
+    </div>
+  </div>
+  <div class="s-part"><span class="pin">3</span><p>定期購入について</p></div>
+</Screen>

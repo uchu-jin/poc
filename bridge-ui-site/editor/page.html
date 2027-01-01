@@ -167,7 +167,7 @@
 
       saveButton.addEventListener('click', saveOnce);
       viewButton.addEventListener('click', async () => {
-        if (await saveOnce()) location.href = `/articles/${slug}/`;
+        if (await saveOnce()) location.href = articles.find((a) => a.slug === slug).path;
       });
       select.addEventListener('change', () => open(select.value));
       addEventListener('keydown', (e) => {

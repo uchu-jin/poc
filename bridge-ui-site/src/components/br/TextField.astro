@@ -1,0 +1,12 @@
+---
+/** bridge-ui の TextField と同じ構造。図の中で見せるだけなので、入力は受け取らない */
+interface Props { label: string; required?: boolean; hint?: string; value?: string }
+const { label, required = false, hint, value } = Astro.props;
+---
+
+<div class="br-textfield">
+  <div class="br-label-row"><span>{label}</span>{required && <span class="br-required">必須</span>}</div>
+  {hint && <p class="br-hint">{hint}</p>}
+  <slot />
+  <span class="br-input">{value}</span>
+</div>

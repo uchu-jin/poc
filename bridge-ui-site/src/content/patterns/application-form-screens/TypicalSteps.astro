@@ -1,0 +1,11 @@
+---
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="申し込み">
+  <div class="s-part">
+    <span class="pin">1</span>
+    {['自分の情報を入力する', '商品を選ぶ', '内容を確認する', '完了'].map((name, i) => <p class={i === 0 ? 's-name' : undefined}>{i + 1}. {name}</p>)}
+  </div>
+  <div class="s-part"><span class="pin">2</span><span class="br-action" data-weight="main">次へ</span></div>
+</Screen>

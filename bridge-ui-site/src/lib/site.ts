@@ -2,7 +2,7 @@ export const site = {
   name: 'BridgeUI',
   tagline: '設計の「なぜ」をたどる',
   description:
-    '身近なサービスの画面や体験を、課題と仮説から読み解きます。答えを覚えるのではなく、判断の仕方を学ぶためのサイトです。',
+    'Webサービスやアプリの画面を、使う人の課題から読み解きます。よくある画面と見比べながら、なぜその形なのかを考えられます。',
   operator: 'takumi',
   operatorLinks: [
     { label: 'note', url: 'https://note.com/takumi_uchu' },

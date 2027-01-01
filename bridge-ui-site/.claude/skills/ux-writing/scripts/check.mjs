@@ -3,7 +3,7 @@
 // 使い方: node .claude/skills/ux-writing/scripts/check.mjs [スラッグ…]   見つけても失敗にはしない。読んで判断するための道具
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 const root = new URL('../../../../', import.meta.url);
-const dirs = ['src/content/articles/', 'drafts/'].map((d) => new URL(d, root));
+const dirs = ['src/content/articles/', 'src/content/patterns/', 'drafts/', 'drafts/patterns/'].map((d) => new URL(d, root));
 const files = dirs.flatMap((d) => (existsSync(d) ? readdirSync(d) : []).map((s) => [s, new URL(`${s}/index.mdx`, d)])).filter(([, f]) => existsSync(f));
 const only = process.argv.slice(2);
 

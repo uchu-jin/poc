@@ -18,7 +18,7 @@ const articles = defineCollection({
     title: z.string().max(60),
     /** 冒頭の文。気になった点から始め、「〜の画面を見て考えました」のように書く。「〜の記事です」とは書かない（取材記事に見えるため）。meta description にも使う */
     description: z.string().min(30).max(140),
-    /** 情報設計の種類。1つだけ。一覧は src/lib/categories.ts */
+    /** 作る画面の種類。1つだけ。一覧は src/lib/categories.ts */
     category: z.enum(categoryIds),
     /** 画面の工夫。本文でくわしく書いたものだけを、3つまで */
     tags: z.array(z.enum(tagIds)).min(1).max(3),
@@ -80,4 +80,29 @@ const services = defineCollection({
   schema: z.object({ name: z.string(), summary: z.string(), url: z.url().optional() }),
 });
 
-export const collections = { articles, services };
+/** 画面パターン。サービスの種類ごとに、よく見かける画面とサービスの画面の違いを読み解く。記事一覧とは別のコーナー（/patterns/） */
+const patterns = defineCollection({
+  loader: glob({
+    base: '.',
+    pattern: withDrafts('src/content/patterns/*/index.mdx', 'drafts/patterns/*/index.mdx'),
+    generateId: ({ entry }) => entry.split('/').at(-2)!,
+  }),
+  schema: z.object({
+    title: z.string().max(60),
+    description: z.string().min(30).max(140),
+    /** 作る画面の種類。1つだけ。記事と同じ src/lib/categories.ts */
+    category: z.enum(categoryIds),
+    /** どの画面の話か。短く */
+    scene: z.string().max(30),
+    publishedAt: z.coerce.date(),
+    checkedAt: z.coerce.date(),
+    /** 要点。冒頭の枠に出る */
+    summary: z.string().min(150).max(200),
+    /** 例に挙げた記事（1本以上）。記事の側にも、ここへのリンクが自動で出る */
+    articles: z.array(reference('articles')).min(1),
+    environment: z.string(),
+    references: z.array(z.object({ kind: z.enum(['official', 'original', 'introduction']), title: z.string(), url: z.url() })).min(1),
+  }),
+});
+
+export const collections = { articles, services, patterns };

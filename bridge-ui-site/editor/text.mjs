@@ -4,6 +4,8 @@
 const LIMITS = {
   title: { label: '題', max: 60, required: true },
   description: { label: '冒頭の文', min: 30, max: 140, required: true },
+  summary: { label: '要点', min: 150, max: 200, required: true },
+  scene: { label: '画面の場面', max: 30, required: true },
   takeaway: { label: 'この記事で学べること', max: 80, required: true },
   text: { label: 'トップの「課題から探す」に出る考え方', max: 60, required: true },
   example: { label: 'トップの「課題から探す」に出る例', max: 60, required: true },
@@ -33,7 +35,7 @@ function scan(source) {
     found.push({ kind, label, start, end, value: read(source.slice(start, end)), write, ...rest });
 
   const front = source.match(/^---\n[\s\S]*?\n---\n/)?.[0].length ?? 0;
-  for (const m of source.slice(0, front).matchAll(/^( *(?:- )?)(title|description|takeaway|text|example|environment|section): (.+)$/gm)) {
+  for (const m of source.slice(0, front).matchAll(/^( *(?:- )?)(title|description|summary|scene|takeaway|text|example|environment|section): (.+)$/gm)) {
     const [, indent, key, raw] = m;
     // 出典（references）や対象ページの title は、引用元と対応しているので出さない
     if (key === 'title' && indent !== '') continue;

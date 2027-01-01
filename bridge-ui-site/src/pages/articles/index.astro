@@ -38,7 +38,7 @@ const canChoose = kinds.length > 1 || ideas.length > 1;
       {
         canChoose && (
           <div class="choices">
-            {kinds.length > 1 && <Choice label="情報設計" name="category" pick="one" value="" options={[all, ...kinds.map(toOption)]} />}
+            {kinds.length > 1 && <Choice label="画面の種類" name="category" pick="one" value="" options={[all, ...kinds.map(toOption)]} />}
             {ideas.length > 1 && <Choice label="画面の工夫" name="tag" pick="one" value="" options={[all, ...ideas.map(toOption)]} />}
           </div>
         )

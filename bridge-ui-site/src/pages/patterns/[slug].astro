@@ -1,0 +1,116 @@
+---
+import { getEntries, render } from 'astro:content';
+import Official from '../../components/Official.astro';
+import OutLink from '../../components/OutLink.astro';
+import PatternItem from '../../components/PatternItem.astro';
+import Wire from '../../components/Wire.astro';
+import Field from '../../components/br/Field.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles } from '../../lib/content';
+import { categoryLabel } from '../../lib/categories';
+import { getPatterns, isPatternDraft, nearPatterns, type Pattern } from '../../lib/patterns';
+import { formatDate, site } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const all = await getPatterns();
+  return all.map((pattern) => ({
+    params: { slug: pattern.id },
+    props: { pattern, siblings: nearPatterns(pattern, all) },
+  }));
+}
+interface Props { pattern: Pattern; siblings: Pattern[] }
+const { pattern, siblings } = Astro.props;
+const { data } = pattern;
+const { Content, headings } = await render(pattern);
+Astro.locals.references = data.references;
+Astro.locals.light = true;
+
+const shown = (await getArticles()).map((a) => a.id);
+const articles = await getEntries(data.articles);
+const hidden = data.articles.filter((a) => !shown.includes(a.id));
+if (hidden.length > 0) throw new Error(`${pattern.id}: articles の「${hidden.map((a) => a.id).join('、')}」は、公開されている記事にありません。`);
+
+const toc = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text })),
+  { id: 'articles', text: '関連する記事' },
+  { id: 'subject', text: '調べた範囲' },
+  { id: 'references', text: '出典' },
+];
+const kinds = { official: '公式の説明', original: '原典', introduction: '紹介記事' };
+const url = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<Base
+  title={data.title}
+  description={data.description}
+  type="article"
+  noindex={isPatternDraft(pattern)}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: data.title,
+    description: data.description,
+    datePublished: data.publishedAt.toISOString(),
+    dateModified: new Date(Math.max(data.publishedAt.getTime(), data.checkedAt.getTime())).toISOString(),
+    inLanguage: 'ja',
+    mainEntityOfPage: url,
+    author: { '@type': 'Person', name: site.operator, sameAs: site.operatorLinks.map((link) => link.url) },
+    publisher: { '@type': 'Person', name: site.operator },
+  }}
+>
+  <article>
+    <header class="page-head">
+      <h1 class="page-title">{data.title}</h1>
+      <p class="lede">{data.description}</p>
+      <p class="br-hint"><a class="br-link" href={`/patterns/#kind-${data.category}`}>画面パターン：{categoryLabel(data.category)}</a>｜{data.scene}｜<time datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt)}</time></p>
+    </header>
+
+    <div class="reading">
+      <div class="toc">
+        <nav aria-labelledby="toc-title" data-toc>
+          <p id="toc-title">このページの内容</p>
+          <ul>{toc.map((item) => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ul>
+        </nav>
+      </div>
+
+      <section class="br-thing" aria-label="要点">
+        <dl class="stack"><Field label="要点">{data.summary}</Field></dl>
+      </section>
+
+      <details class="toc-fold">
+        <summary>このページの内容</summary>
+        <nav aria-label="このページの内容">
+          <ul>{toc.map((item) => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ul>
+        </nav>
+      </details>
+
+      <div class="prose" id="body">
+        <Content components={{ Official, Wire }} />
+
+        <h2 id="articles">関連する記事</h2>
+        <p>このページで例に挙げた画面を、使う人の課題から読み解いた記事です。</p>
+        <ul>{articles.map((a) => <li><a class="br-link" href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}</ul>
+
+        <h2 id="subject">調べた範囲</h2>
+        <dl class="stack">
+          <Field label="確かめた方法">{data.environment}</Field>
+          <Field label="確かめた日">{formatDate(data.checkedAt)}</Field>
+        </dl>
+
+        <h2 id="references">出典</h2>
+        <ol>
+          {data.references.map((ref) => <li><OutLink href={ref.url} title={ref.title} />（{kinds[ref.kind]}）</li>)}
+        </ol>
+      </div>
+    </div>
+  </article>
+
+  {
+    siblings.length > 0 && (
+      <section class="section">
+        <div class="section-head"><h2>ほかの画面パターン</h2></div>
+        <ul class="br-collection-list">{siblings.map((p) => <PatternItem pattern={p} />)}</ul>
+      </section>
+    )
+  }
+</Base>

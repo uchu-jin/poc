@@ -4,7 +4,7 @@ import Analytics from '../components/Analytics.astro';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/br/Icon.astro';
 import Notice from '../components/br/Notice.astro';
-import { hasServiceGroups } from '../lib/content';
+import { getPatterns } from '../lib/patterns';
 import { isPreview, site } from '../lib/site';
 
 interface Props {
@@ -21,16 +21,16 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name}：${site.tag
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const path = Astro.url.pathname;
 // npm run dev の時だけ、記事から編集画面（editor/）へ移れるようにする
-const editing = import.meta.env.DEV ? path.match(/^\/articles\/([a-z0-9-]+)\/$/)?.[1] : undefined;
+const editing = import.meta.env.DEV ? path.match(/^\/(?:articles|patterns)\/([a-z0-9-]+)\/$/)?.[1] : undefined;
 const nav = [
   { href: '/articles/', label: '記事一覧' },
-  // 同じサービスの記事が2本そろうまでは、記事一覧と同じ内容になるので出さない
-  ...((await hasServiceGroups()) ? [{ href: '/services/', label: 'サービス別' }] : []),
-  { href: '/references/', label: '参考ページ' },
+  // 公開した画面パターンが1つもない間は出さない
+  ...((await getPatterns()).length > 0 ? [{ href: '/patterns/', label: '画面パターン' }] : []),
   { href: '/mental-model/', label: 'メンタルモデル' },
   { href: '/about/', label: 'このサイトについて' },
 ];
 const footer = [
+  { href: '/references/', label: '参考ページ' },
   { href: '/privacy/', label: 'プライバシーポリシー' },
   { href: '/rss.xml', label: 'RSS' },
 ];

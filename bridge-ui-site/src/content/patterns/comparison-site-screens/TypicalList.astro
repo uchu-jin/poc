@@ -1,0 +1,22 @@
+---
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="掃除機 1,200件">
+  <div class="s-part">
+    <span class="pin">1</span>
+    <p class="s-name">条件で絞り込む</p>
+    <div class="checks">
+      {['サイクロン式', '紙パック式', '自走式ヘッド', 'HEPAフィルター'].map((name) => <label><input type="checkbox" /> {name}</label>)}
+    </div>
+  </div>
+  <div class="s-part"><span class="pin">2</span><p>並べ替え：<b>人気順</b></p></div>
+  <div class="s-part">
+    <span class="pin">3</span>
+    <div class="s-card"><p class="s-name">掃除機A</p><p>19,800円｜4.3（52件）</p></div>
+  </div>
+  <div class="s-card"><p class="s-name">掃除機B</p><p>24,800円｜4.1（8件）</p></div>
+</Screen>
+<style>
+  .checks { display: grid; gap: var(--br-near-word); margin-top: var(--br-near-part); }
+</style>

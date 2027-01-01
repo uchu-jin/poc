@@ -1,0 +1,22 @@
+---
+import Screen from '@/components/Screen.astro';
+---
+
+<Screen name="選んだ製品を比べる">
+  <table class="br-table">
+    <thead><tr><td></td><th>製品A</th><th>製品B</th></tr></thead>
+    <tbody>
+      <tr><th><span class="pin">1</span>価格</th><td>19,800円</td><td>24,800円</td></tr>
+      <tr><th>重さ</th><td>1.2kg</td><td>1.5kg</td></tr>
+      <tr><th>運転時間</th><td>30分</td><td>45分</td></tr>
+      <tr><th><span class="pin">2</span>自走式</th><td>あり</td><td>なし</td></tr>
+      <tr><th>ライト</th><td>あり</td><td>あり</td></tr>
+    </tbody>
+  </table>
+</Screen>
+<style>
+  table { table-layout: fixed; }
+  tr > :first-child { position: relative; width: 32%; }
+  .pin { position: absolute; top: var(--br-near-part); left: calc(-1 * var(--br-near-attribute)); translate: -50% 0; }
+  table :is(th, td) { padding-inline: 0 var(--br-near-part); white-space: normal; }
+</style>

@@ -2,7 +2,6 @@
 import { getImage, Image } from 'astro:assets';
 import { render } from 'astro:content';
 import ArticleItem from '../../components/ArticleItem.astro';
-import Categories from '../../components/Categories.astro';
 import Flow from '../../components/Flow.astro';
 import MentalModel from '../../components/MentalModel.astro';
 import Official from '../../components/Official.astro';
@@ -11,29 +10,32 @@ import Persona from '../../components/Persona.astro';
 import Reading from '../../components/Reading.astro';
 import Field from '../../components/br/Field.astro';
 import Wire from '../../components/Wire.astro';
+import Categories from '../../components/Categories.astro';
+import PatternItem from '../../components/PatternItem.astro';
 import Base from '../../layouts/Base.astro';
 import { getArticles, getService, isDraft, relatedTo, type Article } from '../../lib/content';
 import { categoryLabel, showTags, tagLabel, usedTags } from '../../lib/categories';
 import { formatDate, hypothesisLabel, site } from '../../lib/site';
+import { getPatterns, patternsFor } from '../../lib/patterns';
 import { changeLabel, missingHeadings } from '../../lib/structure';
 
 export async function getStaticPaths() {
   const all = await getArticles();
   return all.map((article) => ({
     params: { slug: article.id },
-    props: { article, all, related: relatedTo(article, all), linked: usedTags(all).map((t) => t.id) },
+    props: { article, related: relatedTo(article, all), linked: usedTags(all).map((t) => t.id) },
   }));
 }
 interface Props {
   article: Article;
-  all: Article[];
   related: Article[];
   /** 一覧で絞り込めるタグ */
   linked: string[];
 }
-const { article, all, related, linked } = Astro.props;
+const { article, related, linked } = Astro.props;
 const { data } = article;
 const service = await getService(article);
+const usedPatterns = patternsFor(article.id, await getPatterns());
 const { Content, headings } = await render(article);
 Astro.locals.references = data.references;
 Astro.locals.light = data.essay;
@@ -41,8 +43,6 @@ Astro.locals.light = data.essay;
 const missing = data.essay ? [] : missingHeadings(headings.map((h) => h.text), data.background.beforeKnown);
 if (missing.length > 0) throw new Error(`${article.id}: 見出しが足りません（${missing.join('、')}）`);
 
-// 「電話が多い」のような短いかぎかっこは、途中で折り返さない
-const titleParts = data.title.split(/(「[^」]{1,10}」)/).filter(Boolean);
 // 本文の後に付く「調べた範囲」「出典」も目次に入れる
 const toc = [
   ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text })),
@@ -79,7 +79,7 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
   <article>
     <header class="article-head">
       <div class="article-intro">
-        <h1>{titleParts.map((part) => (/^「[^」]{1,10}」$/.test(part) ? <span class="keep">{part}</span> : part))}</h1>
+        <h1>{data.title}</h1>
         <p class="lede">{data.description}</p>
         <p class="target">対象のページ：<OutLink href={data.subject.target.url} title={data.subject.target.title} /></p>
         <p class="br-hint"><a class="br-link" href={`/articles/?category=${data.category}`}>{categoryLabel(data.category)}</a>｜{service.data.name}｜<time datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt)}</time></p>
@@ -157,6 +157,15 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
   </article>
 
   {
+    usedPatterns.length > 0 && (
+      <section class="section">
+        <div class="section-head"><h2 id="used-patterns">使われている画面パターン</h2></div>
+        <ul class="br-collection-list">{usedPatterns.map((p) => <PatternItem pattern={p} />)}</ul>
+      </section>
+    )
+  }
+
+  {
     related.length > 0 && (
       <section class="section">
         <div class="section-head"><h2>関連記事</h2></div>
@@ -165,5 +174,5 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
     )
   }
 
-  <Categories articles={all} />
+  <Categories compact />
 </Base>
