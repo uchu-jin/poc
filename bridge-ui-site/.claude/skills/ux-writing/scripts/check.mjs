@@ -22,7 +22,7 @@ const rules = [
   ['私は〜考え', /私は[^。]*考えて/g, 2],
 ];
 // 公式の説明、図、表は対象から外す
-const plain = (s) => s.replace(/<Official[\s\S]*?<\/Official>/g, '').replace(/<Wire[\s\S]*?<\/Wire>/g, '').replace(/<(Persona|MentalModel)\n[\s\S]*?\n\/>/g, '').replace(/^import .*$/gm, '');
+const plain = (s) => s.replace(/<Official[\s\S]*?<\/Official>/g, '').replace(/<Wire[\s\S]*?<\/Wire>/g, '').replace(/<Persona\n[\s\S]*?\n\/>/g, '').replace(/^import .*$/gm, '');
 const seen = new Map();
 for (const [slug, file] of files) {
   const src = readFileSync(file, 'utf8');

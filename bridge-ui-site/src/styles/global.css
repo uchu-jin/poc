@@ -53,8 +53,16 @@ html { scroll-padding-top: var(--br-near-thing); }
   .js .site-menu-panel { transition: grid-template-rows var(--br-motion-respond) ease, margin-top var(--br-motion-respond) ease, opacity var(--br-motion-respond) ease, visibility var(--br-motion-respond); }
 }
 
+/* トップページの背景。薄い青と薄い紫を、ぼかして白に溶かす。ページを動かしても背景は動かない。文字が読みにくくならない濃さにとどめる */
+body:has(> .hero)::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  --blue: var(--br-palette-blue-50); --purple: color-mix(in srgb, var(--br-palette-magenta-50), var(--br-palette-blue-50) 55%);
+  background:
+    radial-gradient(ellipse min(38rem, 100vw) min(34rem, 42vh) at 10% 20%, color-mix(in srgb, var(--blue) 22%, transparent), color-mix(in srgb, var(--blue) 18%, transparent) 25%, color-mix(in srgb, var(--blue) 7%, transparent) 60%, transparent 100%),
+    radial-gradient(ellipse min(42rem, 100vw) min(38rem, 46vh) at 92% 48%, color-mix(in srgb, var(--purple) 20%, transparent), color-mix(in srgb, var(--purple) 16%, transparent) 25%, color-mix(in srgb, var(--purple) 7%, transparent) 60%, transparent 100%),
+    radial-gradient(ellipse min(40rem, 110vw) min(26rem, 32vh) at 30% 105%, color-mix(in srgb, var(--purple) 16%, transparent), color-mix(in srgb, var(--blue) 8%, transparent) 50%, transparent 100%); }
 .hero .wrap { display: grid; gap: var(--br-near-attribute); padding-block: var(--br-near-group); }
 .hero h1 { font: var(--br-type-title); }
+.hero h1 span { display: inline-block; }
 .hero p { max-width: 40em; }
 @media (min-width: 48rem) {
   .hero .wrap { padding-block: var(--br-near-context); }
@@ -124,9 +132,11 @@ main { display: block; padding-block: var(--br-near-group) var(--br-near-context
 .target { font: var(--br-type-label); }
 .hero-grid { align-items: center; }
 .hero-text { display: grid; gap: var(--br-near-attribute); }
-.hero-art { display: block; width: 100%; height: auto; mix-blend-mode: multiply; mask-image: radial-gradient(ellipse 70% 70% at center, #000 65%, transparent 100%); }
+.hero-art { display: block; width: 100%; height: auto; filter: brightness(1.06); mix-blend-mode: multiply; /* 背景の色になじませ、四辺を溶かして四角いふちを見せない */
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 16%, #000 86%, transparent); mask-composite: intersect; }
 @media (min-width: 64rem) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--br-near-group); }
+  /* 左は、キャッチコピー（48pxで33rem）が1行で入る幅を必ず取る */
+  .hero-grid { grid-template-columns: minmax(33.5rem, 1fr) minmax(0, 1.1fr); gap: var(--br-near-group); }
 }
 .hero-image { display: block; width: 100%; height: auto; border-radius: var(--br-shape-thing); }
 .article-head figcaption { margin: var(--br-near-part) 0 0; }
@@ -162,6 +172,10 @@ main { display: block; padding-block: var(--br-near-group) var(--br-near-context
 /* トップの「課題から探す」から来た時に、読む節が分かるようにする */
 .prose h2:target { padding-left: var(--br-near-attribute); border-left: var(--br-near-word) solid var(--br-color-record); }
 .prose > h2:first-child { margin-top: 0; }
+/* 記事の大見出しは、左に上下の丸い青い縦線を付ける。目次などから飛んできた見出しは、背景を薄い青にして分かるようにする */
+.marked > h2 { position: relative; padding-left: calc(5px + var(--br-near-attribute)); }
+.marked > h2::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; border-radius: var(--br-shape-mark); background: var(--br-color-record); }
+.marked > h2:target { border-left: 0; padding-left: calc(5px + var(--br-near-attribute)); background: linear-gradient(to right, var(--br-color-record-wash), transparent); }
 .prose h3 { margin-top: var(--br-near-group); font: var(--br-type-name); }
 .prose :is(ul, ol):not([class]) { padding-left: 1.5em; list-style: revert; }
 /* 参考ページの項目。間隔は .stack が付ける */
@@ -173,6 +187,14 @@ main { display: block; padding-block: var(--br-near-group) var(--br-near-context
 /* 文章の入る表。bridge-ui の表は折り返さないので、本文では折り返す（項目名は折り返さない） */
 .prose .br-table :is(td, thead th) { white-space: normal; }
 .prose .br-table td > p { margin-top: var(--br-near-word); }
+/* 想定ペルソナの表。押すと開く */
+.fold { border-block: var(--br-shape-line-width) solid var(--br-color-line); }
+.fold summary { padding-block: var(--br-near-attribute); color: var(--br-color-record); font-weight: var(--br-weight-name); cursor: pointer; }
+.fold summary:focus-visible { outline: var(--br-shape-line-width-strong) solid var(--br-color-you); }
+.fold > :last-child { padding-bottom: var(--br-near-attribute); }
+.fold dl { display: grid; gap: var(--br-near-attribute); margin-block: var(--br-near-attribute); }
+/* 小さい見出しは、背景に色の付いたラベルにする（押せるものに見えないよう、線は付けない） */
+.fold dt { width: fit-content; margin-bottom: var(--br-near-word); padding: 0.125rem var(--br-near-part); border-radius: var(--br-shape-thing); background: var(--br-color-record-wash); color: var(--br-color-ink); font: var(--br-type-label); }
 .cited > * + * { margin-top: var(--br-near-attribute); }
 .cited > .claim-source { margin-top: var(--br-near-part); }
 .claim > * + * { margin-top: var(--br-near-part); }
@@ -192,6 +214,11 @@ figcaption { margin-bottom: var(--br-near-attribute); }
 
 /* ---- 自作のワイヤー（略図）。操作できる部品に見えないよう、影や色は使わない。筆者が作った例だけは、下の s- で bridge-ui の部品を使う ---- */
 .prose .wire { margin-block: var(--br-near-thing); }
+/* 記事の中の図は、薄いグレーの面に載せて本文と分ける。画面の中は白のまま。スマホでは画面の端まで広げ、図の幅を狭めない。
+   画面パターンの「よくある画面」は水色の面に載せているので、ここには含めない */
+.prose > :is(.wire:not([data-kind='example'], [data-kind='typical']), p:has(> img), figure:has(> p > img)) { margin: var(--br-near-thing) calc(-1 * var(--gutter)); padding: var(--br-near-thing) var(--gutter); background: var(--br-color-sunken); }
+@media (min-width: 48rem) { .prose > :is(.wire:not([data-kind='example'], [data-kind='typical']), p:has(> img), figure:has(> p > img)) { margin-inline: 0; padding-inline: var(--br-near-thing); } }
+.prose > figure:has(> p > img) figcaption { margin: var(--br-near-part) 0 0; }
 .wire figcaption { display: grid; gap: var(--br-near-word); }
 .wire-body { display: grid; gap: var(--br-near-thing); }
 @media (min-width: 48rem) { .wire-body { grid-template-columns: 20rem minmax(0, 1fr); align-items: start; } }
@@ -199,7 +226,7 @@ figcaption { margin-bottom: var(--br-near-attribute); }
 /* wide：図を本文の幅いっぱいに広げ、番号の説明は図の下に並べる */
 .wire-body[data-wide] { grid-template-columns: minmax(0, 1fr); gap: var(--br-near-attribute); }
 .wire-body[data-wide] .wire-frame { font: var(--br-type-label); }
-.wire[data-kind='assumed'] .wire-frame { border-style: var(--br-line-derived); border-color: var(--br-color-record); background: transparent; }
+.wire[data-kind='assumed'] .wire-frame { border-style: var(--br-line-derived); border-color: var(--br-color-record); }
 .wire-notes { display: grid; gap: var(--br-near-attribute); font: var(--br-type-label); }
 .prose .wire-notes li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--br-near-part); margin: 0; }
 .pin { display: inline-grid; flex: none; place-items: center; width: var(--br-icon-plain); height: var(--br-icon-plain); border-radius: var(--br-shape-mark); background: var(--br-color-record); color: var(--br-color-surface); font: var(--br-type-note); font-weight: var(--br-weight-name); line-height: 1; }

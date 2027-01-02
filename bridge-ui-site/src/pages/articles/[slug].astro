@@ -3,7 +3,6 @@ import { getImage, Image } from 'astro:assets';
 import { render } from 'astro:content';
 import ArticleItem from '../../components/ArticleItem.astro';
 import Flow from '../../components/Flow.astro';
-import MentalModel from '../../components/MentalModel.astro';
 import Official from '../../components/Official.astro';
 import OutLink from '../../components/OutLink.astro';
 import Persona from '../../components/Persona.astro';
@@ -118,8 +117,8 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
         </nav>
       </details>
 
-      <div class="prose" id="body">
-        <Content components={{ Flow, MentalModel, Official, Persona, Reading, Wire }} />
+      <div class="prose marked" id="body">
+        <Content components={{ Flow, Official, Persona, Reading, Wire }} />
 
         {
           data.lessons.length > 0 && <p><a class="br-link" href="/#needs">ほかの記事の考え方を、課題から探す</a></p>

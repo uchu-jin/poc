@@ -26,10 +26,10 @@ const nav = [
   { href: '/articles/', label: '記事一覧' },
   // 公開した画面パターンが1つもない間は出さない
   ...((await getPatterns()).length > 0 ? [{ href: '/patterns/', label: '画面パターン' }] : []),
-  { href: '/mental-model/', label: 'メンタルモデル' },
   { href: '/about/', label: 'このサイトについて' },
 ];
 const footer = [
+  { href: '/mental-model/', label: '想定ペルソナ' },
   { href: '/references/', label: '参考ページ' },
   { href: '/privacy/', label: 'プライバシーポリシー' },
   { href: '/rss.xml', label: 'RSS' },

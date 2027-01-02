@@ -1,0 +1,14 @@
+{/* 14袋＝7食。週2回で食べると、4週目に1食を残して終わる */}
+<div class="d-panel">
+  <p class="d-head"><b>14袋 ＝ 7食分</b><span class="pin">1</span></p>
+  <div class="d-rows">
+    {[2, 2, 2, 1].map((n, i) => (
+      <div><span>{i + 1}週目</span><span class="meals">{Array.from({ length: n }, () => <i>1食</i>)}</span></div>
+    ))}
+  </div>
+</div>
+<p class="d-line"><b>4週間後に、次の14袋が届く</b><span class="pin">2</span></p>
+<style>
+  .meals { display: flex; gap: var(--br-near-part); }
+  .meals i { padding: var(--br-near-word) var(--br-near-attribute); background: var(--br-color-record); color: var(--br-color-surface); font-style: normal; }
+</style>

@@ -12,8 +12,8 @@ const LIMITS = {
   environment: { label: '調べた範囲：確かめた方法', required: true },
 };
 
-// ペルソナとメンタルモデルの表で、直してよい所
-const CELLS = { text: '想定ペルソナ', think: 'メンタルモデル：思っていそうなこと', screen: 'メンタルモデル：画面', why: 'メンタルモデル：判断の理由' };
+// ペルソナの表で、直してよい所
+const CELLS = { text: '想定ペルソナ' };
 
 const readYaml = (raw) => {
   if (raw.startsWith('"')) return JSON.parse(raw);
@@ -67,12 +67,12 @@ function scan(source) {
       if (title) add('attr', '略図の題', start + title[1].length, start + title[1].length + title[2].length, same, same, { required: true });
       if (line.startsWith('</Wire>')) wire = false;
     } else if (table) {
-      const cell = line.match(/^(\s+(text|think|screen|why): ')((?:[^'\\]|\\.)*)',$/);
+      const cell = line.match(/^(\s+(text): ')((?:[^'\\]|\\.)*)',$/);
       if (cell) add('line', CELLS[cell[2]], start + cell[1].length, start + cell[1].length + cell[3].length, readJs, writeJs, { required: true });
       if (line.startsWith('/>')) table = false;
     } else if (/^(<|import |export )/.test(line)) {
       flush();
-      if (/^<(Persona|MentalModel)$/.test(line)) table = true;
+      if (/^<Persona$/.test(line)) table = true;
       if (line.startsWith('<Wire')) wire = true;
       if (line.startsWith('<Official')) official = true;
       if (line.startsWith('</Official>')) official = false;
