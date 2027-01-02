@@ -1,5 +1,5 @@
 ---
-/** 想定ペルソナの表。「AIで作った架空の人」とは書かない（本人の決定）。決まりは docs/persona-guideline.md */
+/** 想定ペルソナの表。押すと開く。本文には「どんな人が、何に困っているか」を2〜3文で書いておく。「AIで作った架空の人」とは書かない（本人の決定）。決まりは docs/persona-guideline.md */
 const names = ['属性', '目的', '場面', '判断の基準', '不安と口癖', '使う時の状況'];
 interface Props {
   /** 状況で呼ぶ。人の名前は付けない */
@@ -11,9 +11,11 @@ if (items.map((i) => i.name).join() !== names.join()) throw new Error(`<Persona>
 for (const i of items) if (!['数字あり', '推測'].includes(i.basis)) throw new Error(`<Persona> の「${i.name}」の basis は「数字あり」か「推測」にしてください。`);
 ---
 
-<table class="br-table">
-  <thead><tr><th scope="col">項目</th><th scope="col">{name}</th></tr></thead>
-  <tbody>
-    {items.map((i) => <tr><th scope="row">{i.name}</th><td>{i.text}<p class="br-hint">{i.basis}</p></td></tr>)}
-  </tbody>
-</table>
+<details class="fold">
+  <summary>想定ペルソナの表を見る</summary>
+  <p><strong>{name}</strong></p>
+  <dl>
+    {items.map((i) => <div><dt>{i.name}</dt><dd>{i.text}{i.basis === '数字あり' && <span class="br-hint">（数字あり）</span>}</dd></div>)}
+  </dl>
+  <p class="br-hint">{items.some((i) => i.basis === '数字あり') ? '「数字あり」のほかは推測です。' : 'どの項目も推測です。'}決め方は<a href="/mental-model/">想定ペルソナの作り方</a>に書いています。</p>
+</details>

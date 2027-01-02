@@ -9,6 +9,8 @@ import { getArticles } from '../lib/content';
 import { site } from '../lib/site';
 
 const articles = await getArticles();
+/** キャッチコピーは1行で見せる。入らない幅の時だけ「を」の後で改行する */
+const [, taglineHead = '', taglineRest = site.tagline] = site.tagline.match(/^(.*?を)(.+)$/) ?? [];
 const latest = articles.slice(0, 6);
 ---
 
@@ -25,7 +27,7 @@ const latest = articles.slice(0, 6);
   <div class="hero" slot="hero">
     <div class="wrap hero-grid">
       <div class="hero-text">
-        <h1>{site.tagline}</h1>
+        <h1>{taglineHead && <span>{taglineHead}</span>}<wbr /><span>{taglineRest}</span></h1>
         <p>{site.description}</p>
       </div>
       <Image class="hero-art" src={heroImage} alt="" widths={[672, 1008, 1344]} sizes="(min-width: 64rem) 40rem, 100vw" loading="eager" fetchpriority="high" />
